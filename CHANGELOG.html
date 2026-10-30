@@ -1,5 +1,12 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>FDE 工作台版本记录</h1>
 <p><a href="README.html">使用入口</a> · <a href="工程化研发任务书.html">工程化研发任务书</a></p>
+<h2>0.2.0-alpha.2｜多项目接入修复（2026-10-30）</h2>
+<ul>
+<li>增加明确的“项目管理”和“＋ 接入项目”入口，持续展示已接入项目并允许继续添加。</li>
+<li>支持一次输入多个明确项目路径，逐项预览、勾选接入、已有项目去重，按项目显示成功与失败；一次最多 20 个，总项目数不受该批次上限限制。</li>
+<li>项目选择器增加“接入另一个项目”，接入后可继续添加或进入任一项目；重新定位与新增接入分开。</li>
+<li>新增三项目接入、独立保存、重复接入、切换与重开回归；数据库结构仍为 0002，已有记录不重置。</li>
+</ul>
 <h2>0.2.0-alpha.1｜个人本机持久化（2026-10-30）</h2>
 <ul>
 <li>独立 Git 工程、Python 环境、uv.lock 和自动检查；保留已验证的演示基线标签。</li>

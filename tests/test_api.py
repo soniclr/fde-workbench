@@ -108,6 +108,84 @@ class ApiChecks(unittest.TestCase):
         self.assertEqual((moved / '02需求' / '原文.md').read_text(), '原件\n')
         self.assertFalse((moved / '工作台管理' / '管理记录.json').exists())
 
+    def test_multiple_projects_keep_registration_tasks_history_and_selection_after_reopen(self):
+        project_ids = []
+        project_roots = []
+        for index, name in enumerate(('调查项目', '实现项目', '验证项目')):
+            root = self.base / name
+            (root / '02需求').mkdir(parents=True)
+            (root / '02需求' / '原文.md').write_text('独立原件：' + name, encoding='utf-8')
+            project_roots.append(root)
+            preview = self.client.post('/api/preview', json={'path': str(root)}, headers=self.headers)
+            self.assertEqual(preview.status_code, 200, preview.text)
+            before_connect = self.client.get('/api/portfolio', headers=self.headers).json()
+            self.assertEqual(len(before_connect['projects']), index, '预览不能登记或替换已有项目')
+            connected = self.client.post('/api/connect', json={
+                'preview_token': preview.json()['preview_token'], 'name': name,
+            }, headers=self.headers)
+            self.assertEqual(connected.status_code, 200, connected.text)
+            state = connected.json()
+            project_ids.append(state['active_project']['id'])
+            self.assertEqual([p['id'] for p in state['projects']], project_ids)
+
+        self.assertEqual(len(set(project_ids)), 3)
+        # Reconnecting a known directory selects its existing record; it neither
+        # creates a duplicate project nor resets an earlier record.
+        preview = self.client.post('/api/preview', json={'path': str(project_roots[0])}, headers=self.headers)
+        duplicate = self.client.post('/api/connect', json={
+            'preview_token': preview.json()['preview_token'],
+        }, headers=self.headers)
+        self.assertEqual(duplicate.status_code, 200, duplicate.text)
+        self.assertEqual(duplicate.json()['active_project']['id'], project_ids[0])
+        self.assertEqual(len(duplicate.json()['projects']), 3)
+
+        saved_states = {}
+        for index, project_id in enumerate(project_ids):
+            state = self.client.get('/api/state', params={'project_id': project_id}, headers=self.headers).json()
+            created = self.client.post('/api/action', json={
+                'project_id': project_id, 'revision': state['revision'], 'type': 'create_task',
+                'payload': {'title': f'项目 {index + 1} 的独立行动', 'owner': '本人'},
+            }, headers=self.headers)
+            self.assertEqual(created.status_code, 200, created.text)
+            value = created.json()
+            updated = self.client.post('/api/action', json={
+                'project_id': project_id, 'revision': value['revision'], 'type': 'update_task',
+                'payload': {'task_id': value['tasks'][0]['id'], 'status': '进行中',
+                            'note': f'只属于项目 {index + 1} 的进展'},
+            }, headers=self.headers)
+            self.assertEqual(updated.status_code, 200, updated.text)
+            saved = updated.json()
+            self.assertEqual(saved['revision'], 2)
+            self.assertEqual(len(saved['tasks']), 1)
+            self.assertEqual(len(saved['activity']), 3)
+            saved_states[project_id] = {key: saved[key] for key in ('revision', 'tasks', 'activity')}
+
+        portfolio = self.client.get('/api/portfolio', headers=self.headers).json()
+        self.assertEqual([p['id'] for p in portfolio['projects']], project_ids)
+        for item in portfolio['projects']:
+            self.assertEqual({key: item[key] for key in ('revision', 'tasks', 'activity')}, saved_states[item['id']])
+        for project_id in project_ids:
+            selected = self.client.post('/api/select', json={'project_id': project_id}, headers=self.headers)
+            self.assertEqual(selected.status_code, 200, selected.text)
+            self.assertEqual(selected.json()['active_project']['id'], project_id)
+            self.assertEqual(len(selected.json()['projects']), 3)
+
+        # Reopen a new application instance against the same SQLite data, not a
+        # browser cache, and verify all three projects plus the last selection.
+        self.client.close()
+        self.app.state.store.close()
+        self.app = create_app(self.data, port=8123)
+        self.client = TestClient(self.app, base_url='http://127.0.0.1:8123')
+        self.headers = {'X-Workbench-Token': self.app.state.store.token}
+        resumed = self.client.get('/api/state', headers=self.headers).json()
+        self.assertEqual(resumed['active_project']['id'], project_ids[-1])
+        self.assertEqual([p['id'] for p in resumed['projects']], project_ids)
+        for index, project_id in enumerate(project_ids):
+            loaded = self.client.get('/api/state', params={'project_id': project_id}, headers=self.headers).json()
+            self.assertEqual({key: loaded[key] for key in ('revision', 'tasks', 'activity')}, saved_states[project_id])
+            self.assertEqual((project_roots[index] / '02需求' / '原文.md').read_text(encoding='utf-8'),
+                             '独立原件：' + project_roots[index].name)
+
     def test_data_lock_and_source_data_separation(self):
         with DataDirectoryLock(self.base / 'locked'):
             with self.assertRaises(WorkbenchError):
