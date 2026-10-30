@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>验证记录</h1>
+<h2>演示基线</h2>
+<p>2026-10-30 在参考源码运行 <code>python3 -m unittest discover -s tests -p 'test_*.py' -v</code>，9 项通过，耗时 1.995 秒。</p>
+<p>覆盖：独立副本随机端口启动、会话标识、保存、停止重开、隔离副本归档重置、其他服务不被复用或停止、第二写入实例拒绝、冻结输入不变、三项目、来源链接、历史固定引用、revision 冲突、目录与符号链接边界。归档重置仅在测试临时副本中执行，没有对参考源码或用户 runtime 执行 reset。</p>
+<p>基线提交 <code>a3c4050</code>，标签 <code>v0.1.0-demo.1</code>。独立产品目录 fde-workbench；参考源码保留。</p>
+<h2>持久化里程碑</h2>
+<p>实现后的检查结果由本次实际运行补入。模拟测试不代表真实客户系统已运行、长时间稳定性或公网生产就绪。</p>
+<p>已完成的验收范围：</p>
+<ul>
+<li>JSON 迁移逐字段往返、对象/项目标识、中文、空值、扩展字段、顺序、固定引用；摘要过期拒绝、重复导入幂等、失效关联不切换、搬移的旧 runtime 重绑。</li>
+<li>SQLite 外键拒绝跨项目引用、实际触发器模拟写入失败回滚；旧页面冲突；新需求不改旧构建/验证；文件中断后的持久重试及同名人工文件不覆盖。</li>
+<li>数据目录模式绑定、正式空库、演示重开保留；备份含中文和二进制托管附件与迁移原件；独立恢复逐项回读；篡改/已有目标/恢复到备份内部拒绝；路径别名规范化；托管待输出恢复续写。</li>
+<li>0001 旧库带数据升级到 0002、升级前备份、候选升级故障原库不变、未来结构拒绝且库文件不变。</li>
+<li>FastAPI 参数、会话、Host/Origin、正文大小、目录预览不写入、接入、重新定位；实际子进程随机端口保存/停止/重开、移动代码继续使用原数据、拒绝第二写入者、其他服务不被复用或停止。</li>
+</ul>
+<p>浏览器人工流程与最终整套检查结果待本次收尾补入。全部测试在独立临时目录，无真实项目或模型调用。</p></body></html>

@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>架构决定：个人本机持久化</h1>
+<p>日期：2026-10-30。应用目标 <code>0.2.0-alpha.1</code>；演示基线 <code>v0.1.0-demo.1</code>。</p>
+<h2>工作流和边界</h2>
+<p>保留个人总体 → 项目全貌 → 固定版本和证据 → 管理动作。阶段、风险、行动状态独立维护；不计算交付百分比。原前端迁至 frontend，沿用业务交互。原 app 是冻结演示兼容与迁移测试适配层，正式启动只经过 backend 的 FastAPI 服务。</p>
+<p>FDE 调查、范围、技术设计、编写集成、验证解除阻塞、部署、采用、复用继续使用原业务规则。合同、发票、需求、接口、开发、问题、部署和交付目录保持原结构。目录预览只列清单；打开指定文件时才读允许类型的正文，不接入未指定的目录。</p>
+<h2>模块</h2>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>责任</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>backend/api.py</td>
+<td>FastAPI 请求模型、会话、同源、错误与静态文件</td>
+</tr>
+<tr>
+<td>backend/service.py</td>
+<td>应用事务组织、目录登记、固定引用、文件操作重试</td>
+</tr>
+<tr>
+<td>backend/domain.py</td>
+<td>原工作流业务规则和受限文件适配；不访问主存</td>
+</tr>
+<tr>
+<td>backend/repository.py、models.py</td>
+<td>SQLAlchemy 数据访问、条件更新、关联约束和审计</td>
+</tr>
+<tr>
+<td>migrations</td>
+<td>Alembic 显式结构升级</td>
+</tr>
+<tr>
+<td>backend/transfer.py</td>
+<td>只读预览、备份、候选库逐字段核对、JSON 导入切换</td>
+</tr>
+<tr>
+<td>backend/backup.py</td>
+<td>SQLite Backup API、文件校验清单、恢复到新位置</td>
+</tr>
+<tr>
+<td>backend/config.py、cli.py</td>
+<td>用户目录、进程锁、启动与维护命令</td>
+</tr>
+</tbody>
+</table>
+<p>采用 FastAPI、SQLAlchemy 和 Alembic，避免同时重写前端。数据库操作以事务提交或回滚，参照 <a href="https://docs.sqlalchemy.org/en/20/orm/session_transaction.html">SQLAlchemy 事务说明</a>；升级脚本随代码管理，参照 <a href="https://alembic.sqlalchemy.org/en/latest/tutorial.html">Alembic 教程</a>。当前只针对个人本机单进程服务，不配置公网部署。</p>
+<h2>唯一主存与关系约束</h2>
+<p>SQLite 保存项目、需求、需求版本、迭代范围、构建、行动、验证、决定、部署、交付、活动、审计和待执行文件操作。对象分别落表；关联采用带 project_id 的复合外键，防止跨项目误关联。按对象保留旧格式额外字段、字段存在性、中文、空值与排序，以便迁移逐字段比较；整个旧状态不会塞进一个可写 JSON 主存表。</p>
+<p>需求版本与迭代多对多。构建保留登记时的需求集合和迭代范围版本，验证固定构建与本次需求集合。新增需求版本不重新推导旧引用。保存 revision 采用条件更新；旧页面收到 409 后刷新。应用版本、Alembic 结构版本、revision 与客户业务版本分别维护。</p>
+<p>导入前旧 JSON 是来源主记录；核对候选库后以原子替换切换 SQLite。导入后的 JSON 原件保留在托管副本，正式服务不回写；数据目录 exports 内的版本化 JSON 和 Markdown 仅是派生阅读稿。</p>
+<h2>文件与数据库的失败边界</h2>
+<p>管理动作在一个数据库事务中保存新状态、旧值/新值审计和带唯一标识的文件操作。随后生成新业务文件和派生稿。文件写入使用独占创建，不覆盖已有业务文件；中断后比对预期内容，已经写入的相同内容可继续，不同内容保留并提示人工核对。文件失败不撤回已提交状态，也不假称全部成功：页面显示“管理状态已保存，文件输出待重试”。重试完成前阻止该项目继续新增动作。</p>
+<p>这属于可恢复的操作队列，不声称数据库与外部文件存在跨介质原子事务。目录重新定位时核对历史来源存在，且要求先处理待输出操作。数据库审计面向本机追溯，不宣称防篡改。</p>
+<h2>数据分离、恢复与升级</h2>
+<p>默认数据位于操作系统用户数据目录，个人和演示目录分开；显式配置可迁移位置。源码、依赖与数据库生命周期独立。正式启动为空库，不自动装载模拟项目；演示必须明确选择模式。数据库记录模式，避免同一份数据在两种模式间混用。</p>
+<p>备份通过 <a href="https://www.sqlite.org/backup.html">SQLite Backup API</a>取得一致性快照，清单记录数据库和托管文件校验值；外部交付目录不在备份中。恢复只允许新目录，核对校验值、数据库完整性和外键，再重绑托管项目位置。用户需另行保管外部项目原件。</p>
+<p>未知或未来结构拒绝打开写入；旧的已知结构需要显式升级。升级前备份，在候选副本上执行 Alembic 和完整性检查，再替换数据库。新建库可以初始化当前结构，已有库绝不静默重建。代码升级继续指向相同数据目录。</p></body></html>

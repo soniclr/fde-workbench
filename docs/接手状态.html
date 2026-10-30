@@ -1,0 +1,84 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>接手状态</h1>
+<p>更新时间：2026-10-30（Asia/Shanghai）。</p>
+<h2>当前版本与提交定位</h2>
+<p>应用 <code>0.2.0-alpha.1</code>，数据库结构 <code>0002</code>。当前交付代码以独立仓库 <code>main</code> 的标签 <code>v0.2.0-alpha.1</code> 定位；执行 <code>git rev-parse v0.2.0-alpha.1^{commit}</code> 查看确定提交。基线为 <code>a3c4050</code> / <code>v0.1.0-demo.1</code>。标签只在本轮全部核对通过后建立；无远端、未推送。</p>
+<p>独立产品目录 <code>/Users/soren/liangzhejia.com/Work/FDE Workshop/fde-workbench</code>；同级 <code>参考源码</code> 保留。基线文件清单归档于 docs/baseline/文件清单-demo.1.json，只描述原始演示包；现行源包生成 SOURCE-MANIFEST.json。</p>
+<h2>已完成</h2>
+<table>
+<thead>
+<tr>
+<th>范围</th>
+<th>实际状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>工程</td>
+<td>独立 Git、冻结基线、功能分支、uv.lock、分层服务、自动检查</td>
+</tr>
+<tr>
+<td>主存</td>
+<td>SQLite 唯一正式主存、SQLAlchemy 分表、项目复合外键、revision、事务和审计</td>
+</tr>
+<tr>
+<td>历史</td>
+<td>需求/迭代关系保留，需求版本、迭代范围、构建归属和验证固定引用受保护</td>
+</tr>
+<tr>
+<td>迁移</td>
+<td>旧 JSON 预览/摘要、复制保留原件、候选库逐字段比较、幂等切换；失败保留源</td>
+</tr>
+<tr>
+<td>故障</td>
+<td>数据库失败回滚；持久文件待办，中断可重试，人工同名文件不覆盖</td>
+</tr>
+<tr>
+<td>数据</td>
+<td>用户目录与代码分离、正式空库、演示独立且模式绑定</td>
+</tr>
+<tr>
+<td>恢复</td>
+<td>Backup API、完整校验清单、新位置恢复、附件与托管原件回读、待办续写</td>
+</tr>
+<tr>
+<td>升级</td>
+<td>0001→0002 在备份候选库迁移、失败原库不变，未来/未知库拒绝</td>
+</tr>
+<tr>
+<td>接入</td>
+<td>指定目录先预览、确认登记、重新定位和缺失提示；临时模拟目录验证通过</td>
+</tr>
+<tr>
+<td>网页</td>
+<td>原总体/项目/版本/证据/管理交互保留；显示版本、数据与待重试状态</td>
+</tr>
+</tbody>
+</table>
+<h2>数据位置</h2>
+<p>默认个人目录为 <code>~/Library/Application Support/FDEWorkbench/personal</code>（macOS），演示为相邻 demo。支持显式 <code>--data-dir</code> 与 <code>FDE_WORKBENCH_DATA_DIR</code>；源码目录内的数据位置会被启动配置拒绝。</p>
+<p>本轮没有创建正式默认用户库，没有扫描或接入真实客户目录，没有改写参考源码的 runtime 或归档。所有运行、备份、升级、恢复与浏览器保存均使用本次新建临时目录。自动测试结束清理临时目录；浏览器核对临时服务收尾停止。旧模拟 JSON 保留在迁移副本，但不作为正式服务可写主存。</p>
+<h2>运行与检查</h2>
+<pre><code class="language-sh">uv sync --frozen
+uv run --frozen python start.py --no-browser
+uv run --frozen python start.py --stop
+uv run --frozen python start.py --mode demo --no-browser
+uv run --frozen python start.py --mode demo --stop
+uv run --frozen python -m unittest discover -s tests -p 'test_*.py' -v
+uv run --frozen ruff check .
+node --check frontend/app.js
+uv run --frozen python tools/render_docs.py
+</code></pre>
+<p>自动检查 44 项通过，13.609 秒；Ruff 和前端语法检查通过。检查分布：原基线 9、持久化验收 20、仓储/升级 7、API/真实进程 8。具体覆盖见<a href="验证记录.html">验证记录</a>。已有测试客户端出现 Starlette 的 httpx 弃用提示，不影响当前结果；后续依赖升级时处理测试适配。</p>
+<h2>恢复入口</h2>
+<p>先停止对应服务，按<a href="运行与恢复.html">运行与恢复</a>生成一致性备份，恢复到不存在的新目录，核对项目和附件后以同一模式启动。外部项目原件不含在数据库备份里，需另行保管。未来结构不可删库规避，应保留原件使用匹配代码核对。</p>
+<p>文件输出待重试时可用页面按钮，或停止后运行 <code>python -m backend retry-exports --data-dir ... --project-id ...</code>。目录重定位会记录旧/新目录、操作主体并递增 revision；来源路径不存在时拒绝，不自动扫描寻找原件。</p>
+<h2>未完成与下一步</h2>
+<ol>
+<li>在用户明确指定的真实项目副本上实测接入、失效来源与目录移动。当前重定位核对相对路径存在，不证明外部原件内容未变；下一阶段补来源指纹对照和更细的冲突体验。</li>
+<li>实现 AI 候选流程：明确材料输入范围、来源、旧值/新值、未知项、调用失败与去重；候选人工确认后入账。当前无实际模型调用、无模型凭据读取，不能把“工作方法”静态说明称为 AI 已实现。</li>
+<li>增加长期规模、跨系统安装、长期备份保留与附件导入管理的真实使用验证。当前附件目录可备份恢复，尚无完整附件管理界面。</li>
+<li>多人、跨设备、云部署、真实客户系统运行、采用数据采集均未实现。当前不宣称生产就绪、断电无损或客户项目通过验收。</li>
+</ol>
+<p>按用户优先范围，本轮交付个人本机工程化与持久化里程碑，同时完成模拟目录接入闭环。后续从上述未完成项继续，不改写已发布版本，不把未运行能力写成完成。</p>
+<h2>文档约定</h2>
+<p>Markdown 正文源、HTML 阅读稿；<code>tools/render_docs.py</code> 同步阅读稿。未明确要求不导出 PDF/Word，旧导出过期按归档规则保留。本轮未生成 PDF/Word。</p></body></html>

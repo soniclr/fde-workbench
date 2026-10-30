@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>FDE 工作台工程边界</h1>
+<ul>
+<li>本目录 fde-workbench 是独立产品仓库。参考源码保留在同级目录，不修改训练营其他目录或服务。</li>
+<li>接手先读 README.md、研发交接.md、工程化研发任务书.md、docs/接手状态.md、VERSION 和 CHANGELOG.md，再核对实际代码与测试。</li>
+<li>个人总体 → 项目全貌 → 版本与证据 → 管理动作必须保留。调查、范围、技术设计、编写集成、验证解除阻塞、部署、推动采用、沉淀复用是 FDE 主线；阶段、风险、行动状态独立，不用行动完成率推断项目交付。</li>
+<li>正式 backend 服务唯一主存是独立用户目录中的 SQLite。JSON/Markdown 为带版本派生导出或保留的迁移原件，不作为第二套可写主存。app 下旧服务仅为冻结基线适配，不能用于写正式目录。</li>
+<li>保留原交付目录、对象标识和项目归属。需求与迭代多对多；构建和验证为历史固定引用，新需求不反向改变旧记录。</li>
+<li>personal 默认为空库，demo 必须显式指定且使用另一数据目录。演示输入冻结，演示初始化不作用于正式数据。未指定真实目录不扫描、不接入；测试只用临时模拟目录和随机本机端口，不重置既有 runtime。</li>
+<li>迁移需预览、摘要核对、备份、候选库逐字段比较后切换；重复批次幂等。旧源不覆盖、不回写。升级先备份，在候选副本执行；未来/未知结构拒绝写入，不静默重建。</li>
+<li>数据库和文件存在不同故障边界。已提交数据库而文件输出失败时保留持久待重试状态，不能假称全部完成。业务文件独占创建，不覆盖原件；恢复到独立新目录并实测。</li>
+<li>应用版本、结构版本、保存 revision 和业务版本分别维护。锁文件、迁移脚本、检查记录和说明随代码提交，实际验证通过才发布 tag。使用短期功能分支，检查通过合并 main，不改全局 Git 身份，不自动建远端或推送。</li>
+<li>源码和发布包排除数据库、runtime、旧归档、附件、备份、日志、密钥与个人数据；提交前检查暂存清单。默认用户目录在代码之外，更换代码不重置数据。</li>
+<li>停止只针对已核对本产品、代码目录、数据目录、模式、进程和运行标识的服务，不停止其他服务。</li>
+<li>模拟输入、原话、计划、样例、人工决定与实际运行分别记录；不虚构客户批准、采用和效果。AI 候选必须展示来源、旧值、新值、未知项，人工确认才入账；未实现能力明确写为未完成。</li>
+<li>新 Agent 接手前更新 docs/接手状态.md：提交与版本、数据位置、启动测试、已知问题、恢复入口、下一步，不依赖聊天记忆。</li>
+</ul>
+<h2>文档交付</h2>
+<p>默认 Markdown（.md）为正文源、HTML（.html）为阅读稿，日常同步两者。仅用户明确要求时从当前稿导出 PDF/Word；旧导出和模板不构成授权，不自动重生成。通过飞书 CLI 写文档前完整读取 <code>/Users/soren/.codex/飞书文档全局排版规范.md</code> 并按其回读实际 Block。本次工程不涉及飞书写入。</p></body></html>

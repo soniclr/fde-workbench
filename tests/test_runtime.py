@@ -145,7 +145,7 @@ class LaunchChecks(unittest.TestCase):
         (self.root / 'app').mkdir(parents=True)
         for name in ('server.py', 'seed_demo.py'):
             shutil.copy2(PACKAGE / 'app' / name, self.root / 'app' / name)
-        shutil.copy2(PACKAGE / 'start.py', self.root / 'start.py')
+        shutil.copy2(PACKAGE / 'app' / 'legacy_start.py', self.root / 'start.py')
         shutil.copytree(PACKAGE / '演示输入', self.root / '演示输入')
         (self.root / 'app' / 'index.html').write_text('<meta name="workbench-token" content="__WORKBENCH_TOKEN__">')
         self.port = free_port()

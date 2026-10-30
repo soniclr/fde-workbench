@@ -40,3 +40,7 @@ build/
 
 # Generated local packages. Frozen JSON fixtures remain tracked.
 *.zip
+
+# Browser verification artifacts may contain local paths and session tokens.
+.playwright-cli/
+/output/

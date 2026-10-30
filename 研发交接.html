@@ -1,213 +1,13 @@
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
-<head>
-  <meta charset="utf-8" />
-  <meta name="generator" content="pandoc" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>FDE 个人工作台 Demo｜研发交接</title>
-  <style>
-    /* Default styles provided by pandoc.
-    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-    */
-    html {
-      color: #1a1a1a;
-      background-color: #fdfdfd;
-    }
-    body {
-      margin: 0 auto;
-      max-width: 36em;
-      padding-left: 50px;
-      padding-right: 50px;
-      padding-top: 50px;
-      padding-bottom: 50px;
-      hyphens: auto;
-      overflow-wrap: break-word;
-      text-rendering: optimizeLegibility;
-      font-kerning: normal;
-    }
-    @media (max-width: 600px) {
-      body {
-        font-size: 0.9em;
-        padding: 12px;
-      }
-      h1 {
-        font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        background-color: white;
-      }
-      body {
-        background-color: transparent;
-        color: black;
-        font-size: 12pt;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }
-    p {
-      margin: 1em 0;
-    }
-    a {
-      color: #1a1a1a;
-    }
-    a:visited {
-      color: #1a1a1a;
-    }
-    img {
-      max-width: 100%;
-    }
-    svg {
-      height: auto;
-      max-width: 100%;
-    }
-    h1, h2, h3, h4, h5, h6 {
-      margin-top: 1.4em;
-    }
-    h5, h6 {
-      font-size: 1em;
-      font-style: italic;
-    }
-    h6 {
-      font-weight: normal;
-    }
-    ol, ul {
-      padding-left: 1.7em;
-      margin-top: 1em;
-    }
-    li > ol, li > ul {
-      margin-top: 0;
-    }
-    blockquote {
-      margin: 1em 0 1em 1.7em;
-      padding-left: 1em;
-      border-left: 2px solid #e6e6e6;
-      color: #606060;
-    }
-    code {
-      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
-      font-size: 85%;
-      margin: 0;
-      hyphens: manual;
-    }
-    pre {
-      margin: 1em 0;
-      overflow: auto;
-    }
-    pre code {
-      padding: 0;
-      overflow: visible;
-      overflow-wrap: normal;
-    }
-    .sourceCode {
-     background-color: transparent;
-     overflow: visible;
-    }
-    hr {
-      border: none;
-      border-top: 1px solid #1a1a1a;
-      height: 1px;
-      margin: 1em 0;
-    }
-    table {
-      margin: 1em 0;
-      border-collapse: collapse;
-      width: 100%;
-      overflow-x: auto;
-      display: block;
-      font-variant-numeric: lining-nums tabular-nums;
-    }
-    table caption {
-      margin-bottom: 0.75em;
-    }
-    tbody {
-      margin-top: 0.5em;
-      border-top: 1px solid #1a1a1a;
-      border-bottom: 1px solid #1a1a1a;
-    }
-    th {
-      border-top: 1px solid #1a1a1a;
-      padding: 0.25em 0.5em 0.25em 0.5em;
-    }
-    td {
-      padding: 0.125em 0.5em 0.25em 0.5em;
-    }
-    header {
-      margin-bottom: 4em;
-      text-align: center;
-    }
-    #TOC li {
-      list-style: none;
-    }
-    #TOC ul {
-      padding-left: 1.3em;
-    }
-    #TOC > ul {
-      padding-left: 0;
-    }
-    #TOC a:not(:hover) {
-      text-decoration: none;
-    }
-    code{white-space: pre-wrap;}
-    span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
-    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
-    /* The extra [class] is a hack that increases specificity enough to
-       override a similar rule in reveal.js */
-    ul.task-list[class]{list-style: none;}
-    ul.task-list li input[type="checkbox"] {
-      font-size: inherit;
-      width: 0.8em;
-      margin: 0 0.8em 0.2em -1.6em;
-      vertical-align: middle;
-    }
-    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
-  </style>
-
-<style>
-:root{color-scheme:light;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#24313c;background:#f3f5f7}
-*{box-sizing:border-box}body{max-width:1080px;margin:32px auto;padding:38px 48px 64px;background:#fff;border:1px solid #e1e6ec;border-radius:10px;line-height:1.85;font-size:16px}
-h1{font-size:32px;line-height:1.4;margin:28px 0 32px}h2{font-size:23px;margin:48px 0 22px;padding-top:20px;border-top:1px solid #dce2e8}h3{font-size:19px;margin:32px 0 18px}p{margin:18px 0}a{color:#275e9b;text-underline-offset:4px}li{margin:9px 0}strong{font-weight:650;color:#142a3b}img{max-width:100%;height:auto}
-#TOC{padding:20px 24px;background:#f7f9fb;border:1px solid #e3e8ef;border-radius:6px;margin:24px 0 36px}#TOC::before{content:"阅读导航";font-weight:650}#TOC ul{margin:8px 0;padding-left:24px}#TOC li{margin:4px 0}
-.reading-nav{font-size:14px;color:#657482;border-bottom:1px solid #e3e8ef;padding-bottom:16px}.table-scroll{overflow-x:auto;margin:24px 0}table{width:100%;border-collapse:collapse;font-size:14px;min-width:660px}th,td{border:1px solid #dce2e8;padding:12px 14px;vertical-align:top;text-align:left}th{background:#f4f6f9;font-weight:650}tr:nth-child(even) td{background:#fcfdfe}
-pre{background:#f5f7fa;border:1px solid #e2e7ee;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.75}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#f1f4f7;padding:2px 4px;border-radius:3px}pre code{padding:0;background:none}blockquote{border-left:3px solid #9aafc3;margin:24px 0;padding:4px 20px;background:#f8fafc}
-@media(max-width:760px){body{margin:0;border:0;border-radius:0;padding:24px 20px}h1{font-size:27px}h2{font-size:21px}.table-scroll table{min-width:620px}}
-@media print{body{max-width:none;margin:0;padding:0;border:0}#TOC,.reading-nav{display:none}.table-scroll{overflow:visible}pre{white-space:pre-wrap}}
-</style>
-
-</head>
-<body>
-<nav class="reading-nav"><a href="README.html">独立Demo入口</a> · <a href="研发交接.md">Markdown 正文源</a></nav>
-<nav id="TOC" role="doc-toc">
-<ul>
-<li><a href="#fde-个人工作台-demo研发交接" id="toc-fde-个人工作台-demo研发交接">FDE 个人工作台 Demo｜研发交接</a>
-<ul>
-<li><a href="#产品目标与使用者" id="toc-产品目标与使用者">产品目标与使用者</a></li>
-<li><a href="#当前可以验证什么" id="toc-当前可以验证什么">当前可以验证什么</a></li>
-<li><a href="#从-sop-推导功能" id="toc-从-sop-推导功能">从 SOP 推导功能</a></li>
-<li><a href="#数据关系与不可破坏的约束" id="toc-数据关系与不可破坏的约束">数据关系与不可破坏的约束</a></li>
-<li><a href="#目录与接口" id="toc-目录与接口">目录与接口</a></li>
-<li><a href="#完整研发的推进顺序" id="toc-完整研发的推进顺序">完整研发的推进顺序</a></li>
-<li><a href="#后续产品选择" id="toc-后续产品选择">后续产品选择</a></li>
-</ul></li>
-</ul>
-</nav>
-<h1 id="fde-个人工作台-demo研发交接">FDE 个人工作台 Demo｜研发交接</h1>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>FDE 工作台｜研发交接</h1>
+<p><strong>现行工程：<code>0.2.0-alpha.1</code>，SQLite 结构 <code>0002</code>。</strong> 新 Agent 从 <a href="docs/接手状态.html">docs/接手状态.md</a> 和 <a href="README.html">README</a> 进入。以下保留 <code>0.1.0-demo.1</code> 的产品与数据关系说明，描述 JSON 时均为冻结演示基线；正式存储与启动以 <a href="docs/架构决定.html">架构决定</a> 和 <a href="docs/运行与恢复.html">运行与恢复</a> 为准。</p>
 <p><a href="README.html">使用入口</a> · <a href="演示走读.html">演示走读</a> · <a href="工程化研发任务书.html">工程化研发任务书</a></p>
 <p>这份 Demo 用于确认产品方向、演示核心工作闭环，并作为后续完整研发的起点。它围绕个人使用：先看全部项目，再进入项目理解业务目标、证据与下一检查点，最后执行并保存一项具体管理动作。</p>
 <p>当前演示源码基线为<code>0.1.0-demo.1</code>。用户已提出正式工程化、正规版本与持久化要求，后续按<a href="工程化研发任务书.html">工程化研发任务书</a>推进个人本机版；以下关于每项目 JSON 的说明描述当前实现，SQLite 是下一阶段目标，尚未完成切换。</p>
-<h2 id="产品目标与使用者">产品目标与使用者</h2>
+<h2>产品目标与使用者</h2>
 <p>主要使用者是需要同时推进客户调查、方案、开发协作、验证、部署和采用的 FDE，也包括承担相同交付工作的产品经理。</p>
 <p>每次打开工作台，应能回答：现在先推进什么；哪个项目卡住；在等谁作什么决定；这次工作对应哪项需求和哪一版实现；完成后怎样留证据并继续交接。</p>
 <p>三层结构需要一起保留：</p>
-<div class="table-scroll"><table>
+<table>
 <thead>
 <tr>
 <th>层次</th>
@@ -232,9 +32,9 @@ pre{background:#f5f7fa;border:1px solid #e2e7ee;padding:20px;overflow:auto;white
 <td>行动、需求与迭代、构建、验证、客户决定、部署与交付、操作记录</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="当前可以验证什么">当前可以验证什么</h2>
-<div class="table-scroll"><table>
+</table>
+<h2>当前可以验证什么</h2>
+<table>
 <thead>
 <tr>
 <th>内容</th>
@@ -279,12 +79,12 @@ pre{background:#f5f7fa;border:1px solid #e2e7ee;padding:20px;overflow:auto;white
 <td>真实代码、评测、环境、部署、采用与效果证据接入</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>Demo 真正保存的是本包内模拟项目的管理变化。客户项目的范围、失败、决定和采用情况属于演示数据，不是客户系统已运行或已批准的证明。</p>
-<h2 id="从-sop-推导功能">从 SOP 推导功能</h2>
+<h2>从 SOP 推导功能</h2>
 <p>SOP 是可以重复使用的工作步骤。先确定自己的输入、判断、动作、产物和异常去向，再决定字段与界面。</p>
 <p>“工作方法”用六阶段解释项目推进；项目页的调查、设计、实现、验证、部署、采用与复用环节提供更细的材料入口。完整研发时需明确二者的显示层级，避免让使用者维护两套彼此独立的项目阶段。</p>
-<div class="table-scroll"><table>
+<table>
 <thead>
 <tr>
 <th>工作中需要做的事</th>
@@ -324,11 +124,11 @@ pre{background:#f5f7fa;border:1px solid #e2e7ee;padding:20px;overflow:auto;white
 <td>项目摘要、交付记录与原文件入口</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>项目工作可以返回前面的调查或实现。阶段表示当前主要关注点，不能按任务数量计算交付百分比，也不能把页面环节排列当作已经通过全部检查。</p>
-<h2 id="数据关系与不可破坏的约束">数据关系与不可破坏的约束</h2>
+<h2>数据关系与不可破坏的约束</h2>
 <p>每个演示项目的<code>工作台管理/管理记录.json</code>是正式工作台状态。Markdown 阅读稿和全局页面从它派生，不分别维护另一份可独立修改的行动状态。原项目材料与原状态文件保留。</p>
-<div class="table-scroll"><table>
+<table>
 <thead>
 <tr>
 <th>对象</th>
@@ -365,19 +165,20 @@ pre{background:#f5f7fa;border:1px solid #e2e7ee;padding:20px;overflow:auto;white
 <td>分别保留范围、版本、角色和来源；计划、实际执行与客户确认不自动互相替代</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>程序可检查必填字段、引用关系和保存批次；决定人是否真实有权、来源能支持到哪一步，仍需要人工核对。登记一份构建也不能证明代码已经运行。</p>
 <p>后续迁移应给数据格式明确版本，处理现有字段与历史引用。已有业务名称和版本用于人阅读，程序的唯一标识只承担辅助关联。</p>
-<h2 id="目录与接口">目录与接口</h2>
-<pre class="text"><code>README.md / start.py / 启动演示.command
+<h2>目录与接口</h2>
+<pre><code class="language-text">README.md / start.py / 启动演示.command
 app/                 页面、服务与演示初始化代码
 演示输入/             冻结的模拟业务材料
 runtime/演示项目/      首次启动生成的可保存副本
-tests/                运行底座与边界检查</code></pre>
+tests/                运行底座与边界检查
+</code></pre>
 <p>首次启动从冻结输入创建演示副本。再次启动保留保存记录；重置是明确操作，旧运行资料先归档。此 Demo 仅接受本包内演练目录，真实项目接入需要后续单独实现。</p>
 <p>每个冻结项目中的<code>演示状态.json</code>是初始化种子，不是运行中的正式主记录。界面保存改变<code>runtime</code>中的副本，不能反向改种子来掩盖运行记录或把重启当作重置。</p>
 <p><a href="app/server.py">app/server.py</a>负责读取、关系校验和保存；<a href="app/app.js">app/app.js</a>负责页面操作；<a href="app/seed_demo.py">app/seed_demo.py</a>组织模拟项目。默认入口为<code>http://127.0.0.1:8776/</code>，具体启动与停止以<a href="README.html">使用说明</a>为准。</p>
-<div class="table-scroll"><table>
+<table>
 <thead>
 <tr>
 <th>接口</th>
@@ -414,14 +215,14 @@ tests/                运行底座与边界检查</code></pre>
 <td>根据<code>project_id</code>、<code>revision</code>、<code>type</code>和<code>payload</code>保存管理动作</td>
 </tr>
 </tbody>
-</table></div>
+</table>
 <p>API 使用本机页面会话标识，保存核对记录批次，过期页面被拒绝。当前参数、动作类型与返回字段以服务源码为准；这些本机边界不等同于多人账号、团队权限或联网服务的安全设计。</p>
-<h2 id="完整研发的推进顺序">完整研发的推进顺序</h2>
+<h2>完整研发的推进顺序</h2>
 <p><strong>先固定最小产品。</strong> 保留三层结构、项目归属、唯一正式状态、版本固定、完成证据和冲突提示。先用获准使用的真实项目材料确认哪些字段必要，定义真实接入和退出流程。</p>
 <p><strong>再完善可靠使用。</strong> 做明确的备份恢复入口、项目迁移、错误定位、文件变更对照与归档。对需求变更、旧页面、目录移动、重复输入和来源失效逐项验证；按目标系统补启动与安装步骤。</p>
 <p><strong>随后接 AI 候选。</strong> 输入范围、来源、旧值、新值、影响与未知项可见；人确认后才入账。记录实际模型与调用失败，不把生成候选等同于业务确认。</p>
 <p><strong>最后扩展长期协作。</strong> 根据实际需要增加收件箱、个人焦点、提醒、团队权限、外部系统和真实运行证据。每项扩展仍回到 SOP 中的明确工作需要。</p>
-<h2 id="后续产品选择">后续产品选择</h2>
+<h2>后续产品选择</h2>
 <ul>
 <li>首个正式目标按个人本机版推进；跨设备与多人协作属于后续扩展。</li>
 <li>推荐集中 SQLite 管理状态，原业务材料继续在项目目录，提供可核对的文件导出；实现前记录架构决定和迁移切换点。</li>
@@ -429,6 +230,4 @@ tests/                运行底座与边界检查</code></pre>
 <li>SOP 采用固定起步模板，还是允许使用者修改字段、检查条件和环节。</li>
 <li>AI 继续在外部工具中提出候选，还是在产品中调用；两种方式怎样保留来源和人工确认。</li>
 </ul>
-<p>交接时保留本 Demo 的模拟输入、实现和核对记录。后续研发成果使用自己的数据版本与验证记录，不把演示状态继续沿用为真实项目结论。</p>
-</body>
-</html>
+<p>交接时保留本 Demo 的模拟输入、实现和核对记录。后续研发成果使用自己的数据版本与验证记录，不把演示状态继续沿用为真实项目结论。</p></body></html>
