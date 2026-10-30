@@ -1,0 +1,72 @@
+{
+  "context": {
+    "goal": "查清知识查询与引用的业务问题、资料来源、使用范围及维护责任。",
+    "stage": "调查与范围",
+    "health": "待确认",
+    "next_milestone": "取得业务实例和现用知识表，分别向业务与IT核对资料使用与接入条件。",
+    "adoption": "尚在调查，没有实现、试点或采用结果。",
+    "reuse": "先记录调查问题和来源核查办法，复用规则待实践后提炼。",
+    "evidence": "02需求/业务问题与范围.md；03接口文档/接入待核实.md。"
+  },
+  "requirements": [
+    {
+      "id": "knowledge",
+      "name": "知识查询与引用",
+      "versions": [
+        {
+          "id": "knowledge-v1",
+          "name": "v1",
+          "status": "调查草案",
+          "path": "02需求/知识查询与引用/v1/需求说明.md",
+          "summary": "先核实查询对象、资料有效版本、引用要求与人工维护责任。"
+        }
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "knowledge-source",
+      "title": "核对现用知识表的来源与维护人",
+      "owner": "待确认角色",
+      "status": "待处理",
+      "requirement_version_ids": [
+        "knowledge-v1"
+      ],
+      "iteration_id": null,
+      "note": "现用资料尚未取得，先核对入口与维护责任。",
+      "due": "",
+      "evidence": "",
+      "progress": []
+    },
+    {
+      "id": "knowledge-interview",
+      "title": "约访业务与IT核查接入条件",
+      "owner": "项目负责人（模拟）",
+      "status": "等待他人",
+      "requirement_version_ids": [
+        "knowledge-v1"
+      ],
+      "iteration_id": null,
+      "note": "等待访谈对象和资料查看安排，未取得系统访问授权。",
+      "due": "访谈对象回复后",
+      "evidence": "",
+      "progress": []
+    }
+  ],
+  "decisions": [
+    {
+      "id": "knowledge-decision",
+      "name": "调查资料使用范围待确认",
+      "status": "待确认",
+      "scope": "查看哪些知识资料、由谁提供、是否允许用于后续验证。",
+      "decider": "有权角色待核对",
+      "evidence": "03接口文档/接入待核实.md",
+      "path": "03接口文档/接入待核实.md"
+    }
+  ],
+  "seed_kind": "fde-demo-seed-v1",
+  "iterations": [],
+  "validations": [],
+  "deployments": [],
+  "deliveries": []
+}

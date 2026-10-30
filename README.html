@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>FDE 个人工作台 · 独立演示 Demo</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+
+<style>
+:root{color-scheme:light;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#24313c;background:#f3f5f7}
+*{box-sizing:border-box}body{max-width:1080px;margin:32px auto;padding:38px 48px 64px;background:#fff;border:1px solid #e1e6ec;border-radius:10px;line-height:1.85;font-size:16px}
+h1{font-size:32px;line-height:1.4;margin:28px 0 32px}h2{font-size:23px;margin:48px 0 22px;padding-top:20px;border-top:1px solid #dce2e8}h3{font-size:19px;margin:32px 0 18px}p{margin:18px 0}a{color:#275e9b;text-underline-offset:4px}li{margin:9px 0}strong{font-weight:650;color:#142a3b}img{max-width:100%;height:auto}
+#TOC{padding:20px 24px;background:#f7f9fb;border:1px solid #e3e8ef;border-radius:6px;margin:24px 0 36px}#TOC::before{content:"阅读导航";font-weight:650}#TOC ul{margin:8px 0;padding-left:24px}#TOC li{margin:4px 0}
+.reading-nav{font-size:14px;color:#657482;border-bottom:1px solid #e3e8ef;padding-bottom:16px}.table-scroll{overflow-x:auto;margin:24px 0}table{width:100%;border-collapse:collapse;font-size:14px;min-width:660px}th,td{border:1px solid #dce2e8;padding:12px 14px;vertical-align:top;text-align:left}th{background:#f4f6f9;font-weight:650}tr:nth-child(even) td{background:#fcfdfe}
+pre{background:#f5f7fa;border:1px solid #e2e7ee;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.75}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#f1f4f7;padding:2px 4px;border-radius:3px}pre code{padding:0;background:none}blockquote{border-left:3px solid #9aafc3;margin:24px 0;padding:4px 20px;background:#f8fafc}
+@media(max-width:760px){body{margin:0;border:0;border-radius:0;padding:24px 20px}h1{font-size:27px}h2{font-size:21px}.table-scroll table{min-width:620px}}
+@media print{body{max-width:none;margin:0;padding:0;border:0}#TOC,.reading-nav{display:none}.table-scroll{overflow:visible}pre{white-space:pre-wrap}}
+</style>
+
+</head>
+<body>
+<nav class="reading-nav"><a href="README.html">独立Demo入口</a> · <a href="README.md">Markdown 正文源</a></nav>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#fde-个人工作台--独立演示-demo" id="toc-fde-个人工作台--独立演示-demo">FDE 个人工作台 · 独立演示 Demo</a>
+<ul>
+<li><a href="#打开-demo" id="toc-打开-demo">打开 Demo</a></li>
+<li><a href="#开场展示什么" id="toc-开场展示什么">开场展示什么</a></li>
+<li><a href="#文件与数据在哪里" id="toc-文件与数据在哪里">文件与数据在哪里</a></li>
+<li><a href="#交给完整研发时从哪里继续" id="toc-交给完整研发时从哪里继续">交给完整研发时从哪里继续</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="fde-个人工作台--独立演示-demo">FDE 个人工作台 · 独立演示 Demo</h1>
+<p>这个 Demo 用于直播开场展示工作台的目标形态，也可以作为完整研发的讨论起点。源码、模拟材料和启动程序都在本目录中，移动或解压到新位置后可以独立使用。</p>
+<p><strong>当前源码版本：<code>0.1.0-demo.1</code>。</strong> 准备继续做成长期使用的产品时，先打开<a href="工程化研发任务书.html">工程化研发任务书</a>，其中有可以直接发给下一位 AI Agent 的指令、数据迁移要求和分阶段检查。版本变化见<a href="CHANGELOG.html">CHANGELOG</a>。</p>
+<p>它展示个人总览、项目全貌、需求与迭代版本、验证证据和管理动作。预置三个模拟项目，可以实际新建行动、更新进展并保存到本包的独立运行目录。业务状态属于演示材料，不代表真实客户项目已经运行、获批、上线或产生效果。</p>
+<h2 id="打开-demo">打开 Demo</h2>
+<p>本机需要 Python 3，即执行本地程序的运行环境。Mac 可双击本目录的<code>启动演示.command</code>。也可以在终端进入本目录，运行：</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> start.py</span></code></pre></div>
+<p>打开<a href="http://127.0.0.1:8776/">本机演示入口</a>。程序只监听本机地址。现有课程工作台使用的 8765 端口及其数据不在本包操作范围内。</p>
+<p>首次启动从<code>演示输入</code>建立独立副本；以后启动继续读取自己已经保存的记录。演示只接入本包<code>runtime/演示项目</code>下的目录。</p>
+<p>需要在浏览器之外启动时：</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> start.py <span class="at">--no-browser</span></span></code></pre></div>
+<p>停止本包服务：</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> start.py <span class="at">--stop</span></span></code></pre></div>
+<p>重新开始一轮演示时，可以执行：</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> start.py <span class="at">--reset</span></span></code></pre></div>
+<p>重置会先停止本包服务，把旧运行目录另存到<code>保存的演示记录</code>，再启动并初始化新一轮演示。旧演示记录保留，按命令实际输出查找。需要在后台重新开始时，使用<code>python3 start.py --reset --no-browser</code>。</p>
+<p>若启动报告端口已被其它实例占用，先核对所用目录与服务身份，不要关闭不属于本包的服务。按启动器帮助选择另一端口，使用它实际输出的地址。首次在其他系统使用时，先通过终端方式核对环境；本包不据 Mac 运行结果宣称 Windows 已实测。</p>
+<h2 id="开场展示什么">开场展示什么</h2>
+<p>建议按<a href="演示走读.html">演示走读</a>用三至五分钟走完：总体看项目和下一步，进入云栖项目查看目标与阻塞，追到固定版本和证据，更新一项演练行动，重开后返回总体。</p>
+<p>三个预置项目承担不同演示用途：</p>
+<ul>
+<li><strong>云栖咨询助手 · 演示</strong>：围绕政策冲突，查看需求、实现样例、验证与下一行动。</li>
+<li><strong>订单受理助手 · 演示</strong>：展示另一个项目的工作与协作条件，观察跨项目汇总和保存归属。</li>
+<li><strong>知识接入梳理 · 演示</strong>：展示调查阶段的信息缺口与待确认事项。</li>
+</ul>
+<p><img src="预览.jpg" alt="独立Demo的实际多项目界面" /></p>
+<p>“工作方法”帮助说明日常动作怎样对应记录和界面。它展示已整理的工作方法，不模拟模型现场生成。AI 辅助整理候选与最终人工确认的完整过程，在课程后面的 SOP 部分展开。</p>
+<h2 id="文件与数据在哪里">文件与数据在哪里</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app/index.html</code>、<code>app/app.js</code>、<code>app/style.css</code></td>
+<td>本地网页、交互与样式</td>
+</tr>
+<tr>
+<td><code>app/server.py</code></td>
+<td>本机文件读取、管理动作、版本关系与保存</td>
+</tr>
+<tr>
+<td><code>app/seed_demo.py</code></td>
+<td>初始化独立演示项目</td>
+</tr>
+<tr>
+<td><code>演示输入</code></td>
+<td>冻结的模拟材料，不随页面保存改变</td>
+</tr>
+<tr>
+<td><code>runtime/演示项目</code></td>
+<td>当前可操作的演示副本</td>
+</tr>
+<tr>
+<td>每项目的<code>工作台管理/管理记录.json</code></td>
+<td>唯一正式演示管理状态</td>
+</tr>
+<tr>
+<td><code>tests</code></td>
+<td>运行底座的隔离核对</td>
+</tr>
+<tr>
+<td><code>VERSION</code>、<code>CHANGELOG.md</code>、<code>.gitignore</code></td>
+<td>源码版本、变更记录和不进入 Git 的数据范围</td>
+</tr>
+</tbody>
+</table></div>
+<p>Markdown 阅读记录由管理主记录生成；全局页也读取同一份状态，不单独维护另一张行动表。需求、迭代和构建分别保存具体版本，验证关联固定构建。新需求不会自动改写旧验证。</p>
+<h2 id="交给完整研发时从哪里继续">交给完整研发时从哪里继续</h2>
+<p>先读<a href="研发交接.html">研发交接</a>了解产品与数据约束，再按<a href="工程化研发任务书.html">工程化研发任务书</a>在独立产品目录继续。首个正式目标为个人本机版，优先补齐工程基线、SQLite 主存、旧 JSON 迁移、独立数据目录与备份恢复；这些能力尚未在当前演示中实现。</p>
+<p><strong>源码与数据分别带走。</strong> 分发源码包排除<code>runtime</code>和<code>保存的演示记录</code>，新解压启动得到初始模拟项目。如果要保留自己做过的操作，先停止原位置的服务，单独备份完整运行目录；更换目录位置后还需核对路径与迁移，不能直接覆盖新包就认为数据已经接上。源码包也不包含 Git 历史，下一 Agent 应在独立产品目录建立自己的代码仓库。</p>
+<p>当前能够操作和落盘的是隔离的本机演示项目。真实项目适配、AI 模型调用与候选确认、采用数据采集、多人协作和生产运行，按研发交接另行实现和验证。演示代码可以帮助说明交互和数据约束，完整研发仍需依据目标使用场景作出技术决策。</p>
+</body>
+</html>

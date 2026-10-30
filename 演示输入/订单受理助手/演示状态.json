@@ -1,0 +1,119 @@
+{
+  "context": {
+    "goal": "在明确的资料与人工确认边界内，准备订单受理助手的受控试点。",
+    "stage": "生产部署",
+    "health": "需关注",
+    "next_milestone": "核对目标环境、数据范围、支持责任和退出条件，再决定是否可以试点。",
+    "adoption": "未开展真实试点，没有销售团队采用或收益数据。",
+    "reuse": "字段映射与接收核对方法是候选，不能直接迁移具体商品与客户规则。",
+    "evidence": "02需求/业务问题与范围.md；06部署实施/试点准备清单.md。当前只表示部署准备工作。"
+  },
+  "requirements": [
+    {
+      "id": "order",
+      "name": "订单草稿与交接",
+      "versions": [
+        {
+          "id": "order-v1",
+          "name": "v1",
+          "status": "最小范围样例",
+          "path": "02需求/订单草稿与交接/v1/需求说明.md",
+          "summary": "从模拟订货消息整理草稿，缺项补问，人工确认后交给模拟接收方。"
+        }
+      ]
+    }
+  ],
+  "iterations": [
+    {
+      "id": "order-iteration",
+      "name": "订单受理闭环",
+      "scopeVersion": "范围 v1（样例）",
+      "requirementVersions": [
+        "order-v1"
+      ],
+      "scope": "消息、目录、草稿、确认与模拟接收的边界记录。",
+      "status": "实现记录样例",
+      "path": "04开发情况/订单受理闭环/迭代说明.md",
+      "builds": [
+        {
+          "id": "order-build",
+          "name": "核对草稿版",
+          "path": "04开发情况/订单受理闭环/核对草稿版/实现记录.md",
+          "status": "实现记录样例，未运行",
+          "requirementVersions": [
+            "order-v1"
+          ],
+          "iterationScopeVersion": "范围 v1（样例）"
+        }
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "order-environment",
+      "title": "核对试点环境和运行支持责任",
+      "owner": "陈宇（模拟IT）",
+      "status": "等待他人",
+      "requirement_version_ids": [
+        "order-v1"
+      ],
+      "iteration_id": null,
+      "note": "等待环境、访问范围、支持与恢复说明。",
+      "due": "试点评审前",
+      "evidence": "",
+      "progress": []
+    },
+    {
+      "id": "order-pilot",
+      "title": "准备试点范围与退出条件",
+      "owner": "林岚（模拟业务）",
+      "status": "待处理",
+      "requirement_version_ids": [
+        "order-v1"
+      ],
+      "iteration_id": null,
+      "note": "确认参与角色、使用范围和问题退出办法，尚未获准开展试点。",
+      "due": "",
+      "evidence": "",
+      "progress": []
+    }
+  ],
+  "decisions": [
+    {
+      "id": "order-decision",
+      "name": "试点部署条件待确认",
+      "status": "待确认",
+      "scope": "目标环境、数据使用、支持责任与退出条件。",
+      "decider": "林岚与陈宇（模拟）",
+      "evidence": "06部署实施/试点准备清单.md",
+      "path": "06部署实施/试点准备清单.md"
+    }
+  ],
+  "deployments": [
+    {
+      "id": "order-release",
+      "name": "订单受理试点准备",
+      "build": "order-build",
+      "candidateBuild": "order-build",
+      "actualBuild": null,
+      "status": "计划，未部署",
+      "environment": "目标环境待确认",
+      "evidence": "06部署实施/试点准备清单.md",
+      "path": "06部署实施/试点准备清单.md"
+    }
+  ],
+  "deliveries": [
+    {
+      "id": "order-delivery",
+      "name": "首次交付准备",
+      "build": null,
+      "actualBuild": null,
+      "status": "待组包",
+      "requirementVersions": [],
+      "evidence": "07最终交付/交付待办.md",
+      "path": "07最终交付/交付待办.md"
+    }
+  ],
+  "seed_kind": "fde-demo-seed-v1",
+  "validations": []
+}

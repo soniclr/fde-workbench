@@ -1,0 +1,100 @@
+{
+  "kind": "独立演示关联样例",
+  "requirements": [
+    {
+      "id": "policy",
+      "name": "套餐政策答复",
+      "versions": [
+        {
+          "id": "policy-v1",
+          "name": "v1",
+          "status": "范围基线样例",
+          "path": "02需求/套餐政策答复/v1/需求说明.md",
+          "summary": "依据有效来源起草答复；资料不足先澄清，不自动登记申请。"
+        },
+        {
+          "id": "policy-v2",
+          "name": "v2",
+          "status": "提案待评审",
+          "path": "02需求/套餐政策答复/v2/需求说明.md",
+          "summary": "提议自动登记申请，接口、权限、验收待评审；未纳入旧迭代和旧构建。"
+        }
+      ]
+    },
+    {
+      "id": "handoff",
+      "name": "人工接续",
+      "versions": [
+        {
+          "id": "handoff-v1",
+          "name": "v1",
+          "status": "范围基线样例",
+          "path": "02需求/人工接续/v1/需求说明.md",
+          "summary": "政策冲突时保留两个来源、说明不确定并转人工。"
+        }
+      ]
+    }
+  ],
+  "iterations": [
+    {
+      "id": "filter",
+      "name": "发布状态过滤迭代",
+      "scopeVersion": "范围 v1（样例）",
+      "requirementVersions": [
+        "policy-v1",
+        "handoff-v1"
+      ],
+      "scope": "过滤未发布资料，保留套餐澄清路径。",
+      "remaining": "冲突处理仍有缺口",
+      "status": "实现样例，未运行",
+      "path": "04开发情况/发布状态过滤迭代/迭代说明.md",
+      "builds": [
+        {
+          "id": "filter-build",
+          "name": "过滤修订版",
+          "path": "04开发情况/发布状态过滤迭代/过滤修订版/实现记录.md",
+          "status": "实现样例，未运行",
+          "requirementVersions": [
+            "policy-v1",
+            "handoff-v1"
+          ],
+          "iterationScopeVersion": "范围 v1（样例）"
+        }
+      ]
+    },
+    {
+      "id": "conflict",
+      "name": "冲突处理迭代",
+      "scopeVersion": "范围 v1（样例）",
+      "requirementVersions": [
+        "policy-v1",
+        "handoff-v1"
+      ],
+      "scope": "计划补充冲突识别与人工接续；实际代码待实现。",
+      "remaining": "无实际构建或运行证据",
+      "status": "计划",
+      "path": "04开发情况/冲突处理迭代/迭代说明.md",
+      "builds": []
+    }
+  ],
+  "validations": [
+    {
+      "id": "filter-check",
+      "name": "过滤修订固定案例",
+      "build": "filter-build",
+      "requirementVersions": [
+        "policy-v1",
+        "handoff-v1"
+      ],
+      "environment": "本地模拟条件",
+      "dataVersion": "模拟政策片段 v1",
+      "configVersion": "过滤配置样例",
+      "status": "冲突问题样例",
+      "result": "样例",
+      "actual_run": false,
+      "evidence": "05问题处理/过滤修订固定案例/验证记录.md",
+      "note": "仅用于展示失败记录与版本关系，没有执行客户程序。",
+      "path": "05问题处理/过滤修订固定案例/验证记录.md"
+    }
+  ]
+}

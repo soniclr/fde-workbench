@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN" xml:lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>FDE 工作台版本记录</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+
+<style>
+:root{color-scheme:light;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#24313c;background:#f3f5f7}
+*{box-sizing:border-box}body{max-width:1080px;margin:32px auto;padding:38px 48px 64px;background:#fff;border:1px solid #e1e6ec;border-radius:10px;line-height:1.85;font-size:16px}
+h1{font-size:32px;line-height:1.4;margin:28px 0 32px}h2{font-size:23px;margin:48px 0 22px;padding-top:20px;border-top:1px solid #dce2e8}h3{font-size:19px;margin:32px 0 18px}p{margin:18px 0}a{color:#275e9b;text-underline-offset:4px}li{margin:9px 0}strong{font-weight:650;color:#142a3b}img{max-width:100%;height:auto}
+#TOC{padding:20px 24px;background:#f7f9fb;border:1px solid #e3e8ef;border-radius:6px;margin:24px 0 36px}#TOC::before{content:"阅读导航";font-weight:650}#TOC ul{margin:8px 0;padding-left:24px}#TOC li{margin:4px 0}
+.reading-nav{font-size:14px;color:#657482;border-bottom:1px solid #e3e8ef;padding-bottom:16px}.table-scroll{overflow-x:auto;margin:24px 0}table{width:100%;border-collapse:collapse;font-size:14px;min-width:660px}th,td{border:1px solid #dce2e8;padding:12px 14px;vertical-align:top;text-align:left}th{background:#f4f6f9;font-weight:650}tr:nth-child(even) td{background:#fcfdfe}
+pre{background:#f5f7fa;border:1px solid #e2e7ee;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.75}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#f1f4f7;padding:2px 4px;border-radius:3px}pre code{padding:0;background:none}blockquote{border-left:3px solid #9aafc3;margin:24px 0;padding:4px 20px;background:#f8fafc}
+@media(max-width:760px){body{margin:0;border:0;border-radius:0;padding:24px 20px}h1{font-size:27px}h2{font-size:21px}.table-scroll table{min-width:620px}}
+@media print{body{max-width:none;margin:0;padding:0;border:0}#TOC,.reading-nav{display:none}.table-scroll{overflow:visible}pre{white-space:pre-wrap}}
+</style>
+
+</head>
+<body>
+<nav class="reading-nav"><a href="README.html">独立Demo入口</a> · <a href="CHANGELOG.md">Markdown 正文源</a></nav>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#fde-工作台版本记录" id="toc-fde-工作台版本记录">FDE 工作台版本记录</a>
+<ul>
+<li><a href="#010-demo1演示源码基线" id="toc-010-demo1演示源码基线">0.1.0-demo.1｜演示源码基线</a></li>
+<li><a href="#后续里程碑计划尚未发布" id="toc-后续里程碑计划尚未发布">后续里程碑｜计划，尚未发布</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="fde-工作台版本记录">FDE 工作台版本记录</h1>
+<p><a href="README.html">使用入口</a> · <a href="工程化研发任务书.html">工程化研发任务书</a></p>
+<h2 id="010-demo1演示源码基线">0.1.0-demo.1｜演示源码基线</h2>
+<ul>
+<li>独立启动、停止与归档重置，预置三个模拟项目。</li>
+<li>个人总体、项目全貌、需求与迭代版本、固定构建、验证、决定及管理动作。</li>
+<li>每项目 JSON 落盘、修改前备份、保存批次冲突提示；重启继续读取已有记录。</li>
+<li>提供冻结输入、运行检查、研发交接、下一 Agent 指令、版本文件和 Git 忽略规则。</li>
+</ul>
+<p>这是可继续研发的演示版本。SQLite、数据结构迁移、独立用户数据目录、完整备份恢复入口和真实项目适配尚未实现。本包不包含用户运行数据，也不包含 Git 历史或已建立的 Git tag。</p>
+<h2 id="后续里程碑计划尚未发布">后续里程碑｜计划，尚未发布</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>候选版本</th>
+<th>预期交付</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0.2.0-alpha.1</code></td>
+<td>可安装的个人本机工程底座、SQLite 唯一主存、旧 JSON 迁移、备份恢复及原有行为回归</td>
+</tr>
+<tr>
+<td><code>0.3.0-alpha.1</code></td>
+<td>受控真实目录接入、关联预览、目录移动与来源失效处理</td>
+</tr>
+<tr>
+<td><code>0.4.0-alpha.1</code></td>
+<td>AI 候选、来源对照、人工确认后入账与调用失败恢复</td>
+</tr>
+<tr>
+<td><code>1.0.0</code></td>
+<td>达到已约定的个人长期使用条件，文档、升级与恢复均有实际操作证据</td>
+</tr>
+</tbody>
+</table></div>
+<p>候选版本可按实际范围调整。功能完成并验证后才写入发布记录和建立标签；不按日历或文件夹名称自动升级版本。版本规则见<a href="工程化研发任务书.html">工程化研发任务书</a>。</p>
+</body>
+</html>

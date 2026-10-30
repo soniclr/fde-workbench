@@ -1,0 +1,44 @@
+{
+  "kind": "独立演示关联样例",
+  "requirements": [
+    {
+      "id": "order",
+      "name": "订单草稿与交接",
+      "versions": [
+        {
+          "id": "order-v1",
+          "name": "v1",
+          "status": "最小范围样例",
+          "path": "02需求/订单草稿与交接/v1/需求说明.md",
+          "summary": "从模拟订货消息整理草稿，缺项补问，人工确认后交给模拟接收方。"
+        }
+      ]
+    }
+  ],
+  "iterations": [
+    {
+      "id": "order-iteration",
+      "name": "订单受理闭环",
+      "scopeVersion": "范围 v1（样例）",
+      "requirementVersions": [
+        "order-v1"
+      ],
+      "scope": "消息、目录、草稿、确认与模拟接收的边界记录。",
+      "status": "实现记录样例",
+      "path": "04开发情况/订单受理闭环/迭代说明.md",
+      "builds": [
+        {
+          "id": "order-build",
+          "name": "核对草稿版",
+          "path": "04开发情况/订单受理闭环/核对草稿版/实现记录.md",
+          "status": "实现记录样例，未运行",
+          "requirementVersions": [
+            "order-v1"
+          ],
+          "iterationScopeVersion": "范围 v1（样例）"
+        }
+      ]
+    }
+  ],
+  "validations": []
+}

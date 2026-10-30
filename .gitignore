@@ -1,0 +1,42 @@
+# User data is separate from source releases.
+/runtime/
+/保存的演示记录/
+/data/
+/backups/
+/logs/
+/attachments/
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite-journal
+*.sqlite3-journal
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+
+# Local secrets and tools.
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+node_modules/
+dist/
+build/
+*.egg-info/
+.DS_Store
+*.log
+
+# Generated local packages. Frozen JSON fixtures remain tracked.
+*.zip

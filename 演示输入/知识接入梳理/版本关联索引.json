@@ -1,0 +1,20 @@
+{
+  "kind": "独立演示关联样例",
+  "requirements": [
+    {
+      "id": "knowledge",
+      "name": "知识查询与引用",
+      "versions": [
+        {
+          "id": "knowledge-v1",
+          "name": "v1",
+          "status": "调查草案",
+          "path": "02需求/知识查询与引用/v1/需求说明.md",
+          "summary": "先核实查询对象、资料有效版本、引用要求与人工维护责任。"
+        }
+      ]
+    }
+  ],
+  "iterations": [],
+  "validations": []
+}
