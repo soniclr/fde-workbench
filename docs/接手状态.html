@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>接手状态</h1>
 <p>更新时间：2026-10-30（Asia/Shanghai）。</p>
 <h2>当前版本与提交定位</h2>
-<p>应用 <code>0.2.0-alpha.1</code>，数据库结构 <code>0002</code>。当前交付代码以独立仓库 <code>main</code> 的标签 <code>v0.2.0-alpha.1</code> 定位；执行 <code>git rev-parse v0.2.0-alpha.1^{commit}</code> 查看确定提交。基线为 <code>a3c4050</code> / <code>v0.1.0-demo.1</code>。标签只在本轮全部核对通过后建立；无远端、未推送。</p>
+<p>应用 <code>0.2.0-alpha.1</code>，数据库结构 <code>0002</code>。当前交付代码以独立仓库 <code>main</code> 的标签 <code>v0.2.0-alpha.1</code> 定位；执行 <code>git rev-parse v0.2.0-alpha.1^{commit}</code> 查看确定提交。实现提交为 <code>e03c0af</code>，最终标签提交还包含收尾验证记录。基线为 <code>a3c4050</code> / <code>v0.1.0-demo.1</code>。标签只在本轮全部核对通过后建立；无远端、未推送。</p>
 <p>独立产品目录 <code>/Users/soren/liangzhejia.com/Work/FDE Workshop/fde-workbench</code>；同级 <code>参考源码</code> 保留。基线文件清单归档于 docs/baseline/文件清单-demo.1.json，只描述原始演示包；现行源包生成 SOURCE-MANIFEST.json。</p>
 <h2>已完成</h2>
 <table>
@@ -68,7 +68,7 @@ uv run --frozen ruff check .
 node --check frontend/app.js
 uv run --frozen python tools/render_docs.py
 </code></pre>
-<p>自动检查 44 项通过，13.609 秒；Ruff 和前端语法检查通过。检查分布：原基线 9、持久化验收 20、仓储/升级 7、API/真实进程 8。具体覆盖见<a href="验证记录.html">验证记录</a>。已有测试客户端出现 Starlette 的 httpx 弃用提示，不影响当前结果；后续依赖升级时处理测试适配。</p>
+<p>自动检查 44 项通过，13.609 秒；Ruff 和前端语法检查通过。检查分布：原基线 9、持久化验收 20、仓储/升级 7、API/真实进程 8。源码包在全新解压目录也安装锁定依赖并通过全部 44 项检查（13.161 秒）。浏览器保存、停止重开和刷新后的持久内容均已实际核对；参考源码文件与基线差异为 0。具体覆盖见<a href="验证记录.html">验证记录</a>。已有测试客户端出现 Starlette 的 httpx 弃用提示，不影响当前结果；后续依赖升级时处理测试适配。</p>
 <h2>恢复入口</h2>
 <p>先停止对应服务，按<a href="运行与恢复.html">运行与恢复</a>生成一致性备份，恢复到不存在的新目录，核对项目和附件后以同一模式启动。外部项目原件不含在数据库备份里，需另行保管。未来结构不可删库规避，应保留原件使用匹配代码核对。</p>
 <p>文件输出待重试时可用页面按钮，或停止后运行 <code>python -m backend retry-exports --data-dir ... --project-id ...</code>。目录重定位会记录旧/新目录、操作主体并递增 revision；来源路径不存在时拒绝，不自动扫描寻找原件。</p>
