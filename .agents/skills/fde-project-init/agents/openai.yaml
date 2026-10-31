@@ -1,0 +1,4 @@
+interface:
+  display_name: "FDE 项目初始化"
+  short_description: "按仓库统一规范创建 FDE 项目目录与协作规则，并校验初始化结果"
+  default_prompt: "使用 $fde-project-init 在指定父目录预览并初始化一个 FDE 项目，确认后沿用工作台管理版本与证据。"

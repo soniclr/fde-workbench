@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>FDE 个人本机工作台</h1>
-<p>当前版本：<code>0.2.0-alpha.3</code>，SQLite 结构 <code>0003</code>。基于 <code>0.1.0-demo.1</code> 演示源码建立独立工程，保留个人总体、项目全貌、需求与迭代、固定构建、验证证据和管理动作。</p>
+<p>当前版本：<code>0.2.0-alpha.4</code>，SQLite 结构 <code>0003</code>。基于 <code>0.1.0-demo.1</code> 演示源码建立独立工程，保留个人总体、项目全貌、需求与迭代、固定构建、验证证据和管理动作。</p>
 <p>正式模式默认空库。只接入你明确预览、确认的项目目录；演示模式在另一数据目录初始化三个模拟项目。演示项目不是客户批准、上线或效果证据。</p>
-<p><a href="docs/接手状态.html">研发接手状态</a> · <a href="docs/运行与恢复.html">运行与恢复</a> · <a href="docs/架构决定.html">架构决定</a> · <a href="docs/验证记录.html">验证记录</a> · <a href="CHANGELOG.html">变更记录</a></p>
+<p><a href="docs/接手状态.html">研发接手状态</a> · <a href="docs/项目初始化规范.html">项目初始化与 Skill</a> · <a href="docs/运行与恢复.html">运行与恢复</a> · <a href="docs/架构决定.html">架构决定</a> · <a href="docs/验证记录.html">验证记录</a> · <a href="CHANGELOG.html">变更记录</a></p>
 <h2>安装与启动</h2>
 <p>已验证 macOS、Python 3.12；项目支持 Python 3.11–3.13，其他系统仍需对应实机验证。使用 uv 从锁文件安装：</p>
 <pre><code class="language-sh">uv sync --frozen
@@ -19,7 +19,8 @@ uv run --frozen python start.py --mode demo --stop
 <p>macOS 默认位置：<code>~/Library/Application Support/FDEWorkbench/personal</code>；演示为相邻 <code>demo</code> 目录。Linux 使用 <code>$XDG_DATA_HOME/FDEWorkbench/personal</code>，未配置时为 <code>~/.local/share/FDEWorkbench/personal</code>；Windows 使用 <code>%LOCALAPPDATA%/FDEWorkbench/personal</code>。可通过 <code>--data-dir</code> 或 <code>FDE_WORKBENCH_DATA_DIR</code> 显式配置。数据库记录模式，拒绝正式和演示混用。</p>
 <p>关闭网页不会停止服务。停止使用相同代码目录、数据目录和模式；启动器核对应用身份、进程、运行标识后停止。升级代码前先停止原代码启动的服务。</p>
 <h2>项目与版本</h2>
-<p>点击“新建项目”，填写已有父目录的完整路径和项目名称，先预览，再确认生成 <code>00合同</code> 至 <code>07最终交付</code> 八个目录和 README，并接入工作台。同名目录拒绝覆盖；已有材料请使用“接入项目”。创建文件失败时保留待重试状态，页面明确提示，不会假称已经全部完成。</p>
+<p>点击“新建项目”，填写已有父目录的完整路径和项目名称，先预览，再按仓库内 <a href=".agents/skills/fde-project-init/SKILL.html">fde-project-init Skill</a> 的版本化模板初始化，生成 <code>00合同</code> 至 <code>07最终交付</code> 八个目录，以及 README、AGENTS、FDE项目规范的 Markdown 和 HTML 文档，并接入工作台。预览展示模板版本与生成文件；同名目录拒绝覆盖，已有材料请使用“接入项目”。创建文件失败时保留待重试状态，页面明确提示，不会假称已经全部完成。已有项目不自动补写新规范。</p>
+<p>fork 后可直接读取仓库 Skill，使用其 <code>preview → apply → check</code> 命令；脚本与页面共用创建服务，不依赖原开发机器的绝对路径或全局 Skill 安装。目录用途、协作规则和可执行模板的修改入口见<a href="docs/项目初始化规范.html">项目初始化说明</a>。页面执行确定性模板，不需要模型或额外凭据。</p>
 <p>“项目管理”中可将项目<strong>移除出当前工作台</strong>；项目原件和全部历史保留，已移除项目不再计入总览和跨项目行动，可从同页“已移除项目”恢复。恢复继续使用原标识与固定版本关系。最后一个项目也可移除；文件输出待重试的项目需先处理待办。移除不删除磁盘目录，不释放该目录的原登记，重新使用时应恢复原项目。</p>
 <p>点击顶部“项目管理”查看所有已接入项目，使用“＋ 接入项目”继续添加；接入新项目会保留已有项目。接入窗口支持每行填写一个完整项目路径，一次预览最多 20 个，再勾选确认。已有目录不会重复创建，单个项目失败会显示具体原因，成功项目保持已接入；通过“继续接入其他项目”添加下一批。顶部项目选择器用于在各项目与全局总览之间切换。</p>
 <p>保留 <code>00合同</code> 至 <code>07最终交付</code> 的原目录。预览只读取允许范围的文件名清单；选择来源后读取对应文本。接入登记写 SQLite，不建立另一套可写 JSON 状态。已有旧 JSON 的项目必须经迁移命令导入，不能接入一个空项目掩盖旧状态。</p>
@@ -39,7 +40,7 @@ uv run --frozen python -m backend upgrade --check --data-dir &quot;/你的用户
 uv run --frozen python -m backend upgrade --apply --data-dir &quot;/你的用户数据/FDE&quot;
 </code></pre>
 <p>备份和升级维护命令要求服务已停止；页面可在进程锁内生成备份。备份包含数据库、托管附件、托管演示及旧数据迁移副本，<strong>外部项目交付原件需另行备份</strong>。恢复必须到新目录并校验清单；不能只看到备份文件就认为恢复已完成。完整操作与故障入口见<a href="docs/运行与恢复.html">运行与恢复</a>。</p>
-<p>本版结构从 <code>0002</code> 升至 <code>0003</code>，增加可恢复的项目移除状态。代码升级继续使用同一数据目录；已知旧结构需显式升级，未来或未知结构拒绝写入，不静默重建。</p>
+<p>alpha.3 起使用结构 <code>0003</code>，增加可恢复的项目移除状态；alpha.4 沿用该结构，无需迁移。代码升级继续使用同一数据目录；<code>0002</code> 等已知旧结构需显式升级，未来或未知结构拒绝写入，不静默重建。</p>
 <h2>工程与检查</h2>
 <pre><code class="language-sh">uv run --frozen python -m unittest discover -s tests -p 'test_*.py' -v
 uv run --frozen ruff check .

@@ -115,7 +115,7 @@ function projectManagement(){
  return `<section class="card">${cardHead('已接入项目 · '+projects().length+' 个','每个项目保留独立的目录、记录和版本关系')}<div class="pad"><div class="action-toolbar project-management-tools"><p>创建新项目，或接入已有目录。</p><button class="primary" data-create-project>新建项目</button><button class="outline-button" data-connect>＋ 接入项目</button></div><div class="demo-directory-list">${projectDirectoryList()||empty('还没有使用中的项目。可以新建、接入已有目录，或恢复下方已移除的项目。')}</div></div></section><section class="card removed-projects">${cardHead('已移除项目 · '+archivedProjects().length+' 个','不计入当前总览；全部历史保留，可恢复继续工作')}<div class="pad"><div class="demo-directory-list">${archivedProjectList()||empty('没有已移除项目。')}</div></div></section>`;
 }
 function setProjectDialogBusy(value){
- dialog.querySelectorAll('button,input,select,textarea').forEach(el=>{el.disabled=value;});
+ dialog.querySelectorAll('button,input,select,textarea').forEach(el=>{el.disabled=value||(el.hasAttribute('data-confirm-create-project')&&!projectCreatePreview);});
 }
 function applyProjectState(next){
  const prior=new Map(projects().map(p=>[p.id,p]));
@@ -131,11 +131,16 @@ function openCreateProject(draft={parent_path:'',name:''}){
  if(busy)return;
  projectCreatePreview=null;
  projectCreateDraft={parent_path:draft.parent_path||'',name:draft.name||''};
- show('新建项目',`<p>选择一个已存在的父目录，并为新项目命名。先预览将创建的位置与交付目录，确认后建立项目。</p><form id="create-project-preview-form"><div class="form-grid"><label class="form-field wide">父目录的完整路径<input name="parent_path" aria-label="父目录的完整路径" value="${h(projectCreateDraft.parent_path)}" required maxlength="4096" placeholder="例如 /Users/you/Projects"></label><label class="form-field wide">新项目名称<input name="name" aria-label="新项目名称" value="${h(projectCreateDraft.name)}" required maxlength="100" placeholder="例如 客服知识助手"></label></div><p class="small">已有项目目录请使用“接入已有项目”。新建不会替换同名目录。</p><div id="form-error" class="form-error" hidden role="alert"></div><div class="form-footer"><button class="outline-button" type="button" data-connect>接入已有项目</button><button class="primary" type="submit">预览新项目</button></div></form>`,'CREATE PROJECT');
+ show('新建项目',`<p>新项目将按仓库内的 FDE 项目初始化规范建立交付目录、项目说明和协作约定。选择已有父目录并命名，先预览，再确认创建。</p><form id="create-project-preview-form"><div class="form-grid"><label class="form-field wide">父目录的完整路径<input name="parent_path" aria-label="父目录的完整路径" value="${h(projectCreateDraft.parent_path)}" required maxlength="4096" placeholder="例如 /Users/you/Projects"></label><label class="form-field wide">新项目名称<input name="name" aria-label="新项目名称" value="${h(projectCreateDraft.name)}" required maxlength="100" placeholder="例如 客服知识助手"></label></div><p class="small">已有项目目录请使用“接入已有项目”。新建不会替换同名目录。</p><div id="form-error" class="form-error" hidden role="alert"></div><div class="form-footer"><button class="outline-button" type="button" data-connect>接入已有项目</button><button class="primary" type="submit">预览新项目</button></div></form>`,'CREATE PROJECT');
 }
 function createProjectReview(value){
- projectCreatePreview=value;
- show('确认新建项目',`<p><b>${h(value.name)}</b></p><p class="project-location">${h(value.root)}</p><div class="connect-summary"><b>将创建的标准交付目录</b><ul class="project-folder-list">${(value.folders||[]).map(folder=>`<li>${h(folder)}</li>`).join('')}</ul><p>创建项目目录及上述子目录，并将新项目加入工作台。已有项目文件不会被覆盖。</p>${(value.warnings||[]).map(w=>`<p>${h(w)}</p>`).join('')}</div><div id="form-error" class="form-error" hidden role="alert"></div><div class="form-footer"><button class="outline-button" data-edit-create-project>返回修改</button><button class="primary" data-confirm-create-project>确认新建项目</button></div>`,'CREATE REVIEW');
+ const template=value.template;
+ const documents=Array.isArray(value.documents)?value.documents:[];
+ const templateReady=template&&['id','name','version','digest','skill_path'].every(key=>typeof template[key]==='string'&&template[key].trim())&&documents.length>0&&documents.every(path=>typeof path==='string'&&path.trim());
+ projectCreatePreview=templateReady?value:null;
+ const purposes=new Map((Array.isArray(value.folder_purposes)?value.folder_purposes:[]).map(folder=>[folder.path,folder.purpose]));
+ const rules=Array.isArray(value.workflow_rules)?value.workflow_rules:[];
+ show('确认新建项目',`<p><b>${h(value.name)}</b></p><p class="project-location">${h(value.root)}</p>${templateReady?`<div class="project-template-heading"><span>初始化规范</span><b>${h(template.name)} · ${h(template.version)}</b></div><div class="connect-summary"><b>将创建的标准交付目录</b><ul class="project-folder-list">${(value.folders||[]).map(folder=>`<li><b>${h(folder)}</b>${purposes.get(folder)?`<span>${h(purposes.get(folder))}</span>`:''}</li>`).join('')}</ul><b>将生成的项目协作文件</b><ul class="project-document-list">${documents.map(path=>`<li>${h(path)}</li>`).join('')}</ul><details class="project-template-details"><summary>查看项目初始化约定</summary>${template.summary?`<p>${h(template.summary)}</p>`:''}${rules.length?`<ol>${rules.map(rule=>`<li>${h(rule)}</li>`).join('')}</ol>`:''}<p class="small">规范来源：<code>${h(template.skill_path)}</code><br>模板标识：${h(template.id)} · ${h(template.version)}</p></details><p>确认后建立目录和协作规范，并将项目接入工作台。业务目标、需求、构建与验证结果在工作台后续录入。</p>${(value.warnings||[]).map(w=>`<p>${h(w)}</p>`).join('')}</div>`:''}<div id="form-error" class="form-error" ${templateReady?'hidden':''} role="alert">${templateReady?'':'当前服务尚未加载项目初始化规范。请停止并重新启动当前工作台，再重新预览。'}</div><div class="form-footer"><button class="outline-button" data-edit-create-project>返回修改</button><button class="primary" data-confirm-create-project ${templateReady?'':'disabled'}>确认新建项目</button></div>`,'CREATE REVIEW');
 }
 async function confirmCreateProject(){
  if(busy||!projectCreatePreview)return;

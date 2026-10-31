@@ -88,12 +88,58 @@ def parser():
     retry.add_argument("--data-dir", type=Path)
     retry.add_argument("--mode", choices=["personal", "demo"], default="personal")
     retry.add_argument("--project-id")
+
+    init = commands.add_parser("project-init", help="按仓库Skill预览、初始化或只读检查项目")
+    init_commands = init.add_subparsers(dest="init_command", required=True)
+    for name in ("preview", "apply"):
+        operation = init_commands.add_parser(name)
+        operation.add_argument("--parent-path", required=True)
+        operation.add_argument("--name", required=True)
+        operation.add_argument("--data-dir", type=Path, required=name == "apply")
+        if name == "apply":
+            operation.add_argument("--digest", required=True, help="preview输出的计划digest；路径或模板变化需重新预览")
+    check = init_commands.add_parser("check")
+    check.add_argument("--project-path", required=True)
     return command
 
 
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.command == "project-init":
+            from backend.project_template import build_creation_plan, check_project, public_plan
+
+            if args.init_command == "check":
+                report = check_project(args.project_path)
+                emit(report)
+                if not report["ok"]:
+                    raise SystemExit(1)
+                return
+            data_dir = data_directory(args.data_dir)
+            plan = build_creation_plan(args.parent_path, args.name, data_dir)
+            if args.init_command == "preview":
+                emit(public_plan(plan))
+                return
+            # Reject stale plans before creating a data directory or opening SQLite.
+            if args.digest != plan["digest"]:
+                raise WorkbenchError("初始化计划已变化或digest不匹配，请重新预览", 409)
+            with DataDirectoryLock(data_dir):
+                from backend.service import WorkbenchService
+
+                service = WorkbenchService(data_dir)
+                try:
+                    preview = service.preview_create_project(args.parent_path, args.name)
+                    if preview["digest"] != args.digest:
+                        raise WorkbenchError("初始化计划已变化，请重新预览", 409)
+                    state = service.create_project(preview["preview_token"])
+                    emit({"project": state["active_project"], "save_status": state["save_status"],
+                          "revision": state["revision"], "template": preview["template"],
+                          "pending_files": state.get("pending_files", []), "warnings": state.get("warnings", [])})
+                    if state["save_status"] != "saved":
+                        raise SystemExit(1)
+                finally:
+                    service.close()
+            return
         if args.command == "migrate" and args.migration_command == "preview":
             from backend.transfer import preview_legacy
 

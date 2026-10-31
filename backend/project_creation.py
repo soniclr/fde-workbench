@@ -6,29 +6,15 @@ from pathlib import Path
 import secrets
 import time
 
-from .config import SOURCE_ROOT
 from .domain import KNOWN_FOLDERS, atomic_text, component, json_text, new_id, require
-
-OWNER_FILE = ".fde-project-created.json"
+from .project_template import (
+    OWNER_FILE, build_creation_plan, creation_parent, load_template, public_plan, scaffold_snapshot,
+)
 
 
 class ProjectCreationMixin:
     def _creation_parent(self, raw):
-        require(isinstance(raw, str) and raw.strip(), "请指定已有父目录的完整路径")
-        path = Path(raw.strip()).expanduser()
-        require(path.is_absolute(), "请填写父目录的完整绝对路径")
-        require(not path.is_symlink(), "父目录不能是符号链接", 403)
-        parent = path.resolve()
-        require(parent.is_dir(), "父目录不存在，请选择已有目录", 404)
-        require(parent != Path(parent.anchor), "请选择具体的项目父目录")
-        require(not parent.is_relative_to(SOURCE_ROOT), "项目数据目录需位于产品源码之外", 403)
-        if self.mode == "demo":
-            require(
-                parent.is_relative_to(self.projects_root.resolve()), "演示模式只能在演示项目目录内创建", 403
-            )
-        else:
-            require(not parent.is_relative_to(self.data_dir), "项目目录需与工作台数据库、备份等数据分开", 403)
-        return parent
+        return creation_parent(raw, self.data_dir, self.mode)
 
     @staticmethod
     def _parent_identity(parent):
@@ -37,14 +23,8 @@ class ProjectCreationMixin:
 
     def preview_create_project(self, parent_path, name):
         with self.lock:
-            name = component(name)
-            parent = self._creation_parent(parent_path)
-            root = parent / name
-            require(
-                not root.exists() and not root.is_symlink(),
-                "同名目录已存在，请使用“接入已有项目”或更换名称",
-                409,
-            )
+            plan = build_creation_plan(parent_path, name, self.data_dir, self.mode)
+            root, parent = Path(plan["root"]), Path(plan["parent_path"])
             require(
                 not any(
                     p["root"] == str(root)
@@ -56,22 +36,15 @@ class ProjectCreationMixin:
             token = secrets.token_urlsafe(24)
             self.previews[token] = {
                 "kind": "create_project",
-                "root": str(root),
+                **plan,
                 "parent": str(parent),
-                "parent_identity": self._parent_identity(parent),
-                "name": name,
                 "project_id": new_id("project"),
                 "operation_id": new_id("operation"),
                 "created": time.monotonic(),
             }
             return {
+                **public_plan(plan),
                 "preview_token": token,
-                "name": name,
-                "root": str(root),
-                "parent_path": str(parent),
-                "folders": list(KNOWN_FOLDERS),
-                "will_create": [*KNOWN_FOLDERS, "README.md", "工作台项目登记"],
-                "note": "预览不创建文件。确认后建立新目录并登记，不覆盖已有目录或原件。",
             }
 
     def create_project(self, preview_token):
@@ -96,6 +69,8 @@ class ProjectCreationMixin:
             if existing:
                 require(not existing.get("archived"), "此项目已移除，请从已移除项目列表恢复", 409)
                 return self.state(existing["id"])
+            _, current_template = load_template()
+            require(current_template == preview["template"], "项目模板已变化，请重新预览后确认", 409)
             parent = self._creation_parent(preview["parent"])
             require(
                 self._parent_identity(parent) == preview["parent_identity"],
@@ -121,12 +96,10 @@ class ProjectCreationMixin:
                     "revision": 0,
                     "type": "create_project",
                     "summary": "新建项目目录并接入工作台",
-                    "detail": "由本机用户确认父目录和名称；建立00合同至07最终交付，项目范围与批准仍待核对。",
+                    "detail": "按仓库Skill " + preview["template"]["id"] + " / "
+                    + preview["template"]["version"] + " 初始化交付目录与工作约定；范围与批准仍待核对。",
                 }
             )
-            content = f"# {project['name']}\n\n此目录由 FDE 工作台创建。\n\n"
-            content += "## 交付目录\n\n" + "\n".join("- " + folder for folder in KNOWN_FOLDERS)
-            content += "\n\n## 管理记录\n\n管理主存为工作台独立用户目录中的 SQLite；本目录不维护第二套可写 JSON 状态。\n\n项目目标、阶段、范围和确认依据请在工作台补充；创建目录不代表客户已批准或项目已交付。\n"
             operation = {
                 "id": preview["operation_id"],
                 "project_id": project["id"],
@@ -135,8 +108,10 @@ class ProjectCreationMixin:
                 "root": str(root),
                 "parent": str(parent),
                 "parent_identity": preview["parent_identity"],
-                "directories": list(KNOWN_FOLDERS),
-                "docs": [["README.md", content]],
+                "directories": preview["folders"],
+                "docs": preview["docs"],
+                "template": preview["template"],
+                "scaffold": scaffold_snapshot(preview),
             }
             # This transaction commits the project and the complete file intent together.
             # If disk output fails, state() visibly reports pending_files and retry can resume.
@@ -159,6 +134,10 @@ class ProjectCreationMixin:
             "project_id": operation["project_id"],
             "operation_id": operation["id"],
         }
+        # The complete output snapshot lives in the durable operation. Old intents
+        # keep their old marker and never load current template assets on retry.
+        if "template" in operation:
+            owner.update(template=operation["template"], scaffold=operation["scaffold"])
         if not root.exists():
             # mkdir is exclusive: a concurrent unrelated directory is never adopted.
             root.mkdir(mode=0o700)

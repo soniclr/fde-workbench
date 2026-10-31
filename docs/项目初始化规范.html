@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>项目初始化与仓库 Skill</h1>
+<p><a href="../README.html">使用入口</a> · <a href="../.agents/skills/fde-project-init/SKILL.html">Skill 正文</a> · <a href="../.agents/skills/fde-project-init/assets/project-template.json">可执行模板</a></p>
+<h2>新建项目怎样执行</h2>
+<p>“新建项目”使用仓库中版本化的 FDE 标准模板，先预览明确的父目录、项目名称、目录和文档，确认后创建。页面不调用模型阅读 Skill；后端确定性地执行 Skill 配套模板。Agent 使用同一份 Skill 和命令行入口，最终调用相同的创建服务。</p>
+<p>这使 fork 同时带走规范、模板、执行代码与验收用例。没有 AI 工具也能正常创建项目；使用 AI 工具时，可直接读取仓库里的 Skill。不同工具的 Skill 发现方式各异，不要求使用者安装全局 Skill，也不自动修改其他工具配置。</p>
+<p>初始化保留 <code>00合同</code>、<code>01发票</code>、<code>02需求</code>、<code>03接口文档</code>、<code>04开发情况</code>、<code>05问题处理</code>、<code>06部署实施</code>、<code>07最终交付</code> 八个顶层目录。目录用途与初始化规则以模板为准。它还生成三组文档：</p>
+<table>
+<thead>
+<tr>
+<th>文档</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>README.md / README.html</td>
+<td>项目入口、目录导航、下一步与数据边界</td>
+</tr>
+<tr>
+<td>AGENTS.md / AGENTS.html</td>
+<td>接手 Agent 的协作、版本、证据与文档约束</td>
+</tr>
+<tr>
+<td>FDE项目规范.md / FDE项目规范.html</td>
+<td>初始化时的规范快照，解释 FDE 主线与工作逻辑</td>
+</tr>
+</tbody>
+</table>
+<p>归属标记保存项目标识、创建操作及模板来源，便于重试与校验；它不保存行动、需求或其他可写管理状态。目录和说明齐备只代表初始化完成，不代表客户批准、验证通过、部署或交付。</p>
+<h2>接着怎样工作</h2>
+<p>先记录项目目标、来源、未知项和下一检查点，再确定需求与负责人。沿调查与范围、技术策略与系统设计、编写与集成、验证与解除阻塞、生产部署、推动采用、沉淀复用推进；可以返回前一阶段。</p>
+<p>需求版本与迭代多对多；构建固定当时的需求版本和迭代范围，验证固定构建及资料、配置、环境与结果。新增需求版本不改变旧构建或旧验证。阶段、风险和行动状态独立；待确认、计划、未运行与实际发生分别记录。</p>
+<p>SQLite 仍是独立用户目录中的唯一管理主存。项目文档是协作规则、业务来源或派生阅读稿，不新增另一套可回写的管理 JSON。Markdown 为正文源、HTML 为阅读稿；未明确要求不导出 PDF/Word。</p>
+<h2>从命令行和 Agent 使用</h2>
+<p>在当前 fork 的仓库根目录安装锁定依赖：</p>
+<pre><code class="language-sh">uv sync --frozen
+uv run --frozen python .agents/skills/fde-project-init/scripts/init_project.py --help
+</code></pre>
+<p>按 <a href="../.agents/skills/fde-project-init/SKILL.html">Skill</a> 的 <code>preview → apply → check</code> 顺序执行。预览只读，返回目标与规范摘要；创建必须提交该摘要，防止预览后目标或模板发生变化。命令行创建使用工作台数据目录锁，不能与正在使用同一目录的服务竞争写入。服务运行时请用页面创建，或先停止对应实例再执行命令。</p>
+<p>也可直接使用 <code>uv run --frozen python -m backend project-init ...</code>；Skill 脚本只是定位当前 fork 并转交命令，不依赖开发者机器上的绝对路径。初始化会登记项目，下一次用相同用户数据目录启动工作台即可继续工作。</p>
+<h2>已有项目与失败恢复</h2>
+<p>同名目录拒绝覆盖。已有材料用“接入项目”，旧管理 JSON 按迁移预览流程处理；本次更新不会给已接入项目自动补写文档、重排目录或重置状态。</p>
+<p>预览后确认时核对父目录身份及模板摘要。数据库登记与完整文件待办同事务保存；磁盘写入失败显示待重试。待办保存创建时的目录与文件快照，后续修改模板不会让重试生成另一版规范。旧版创建待办仍按其原始内容续写。</p>
+<p><code>check</code> 只读检查初始化标记与规范文件。它不替换被人工编辑的文档，也不把模板差异说成客户项目失败。现行模板缺失或不合法时拒绝新的初始化，不回退到另一套隐藏模板；已有管理记录仍可以读取。恢复与重试见 <a href="运行与恢复.html">运行与恢复</a>。外部项目原件仍需独立备份。</p>
+<h2>fork 后怎样研究和修改</h2>
+<table>
+<thead>
+<tr>
+<th>入口</th>
+<th>责任</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>.agents/skills/fde-project-init/SKILL.md</td>
+<td>Agent 的使用边界、执行顺序与验收</td>
+</tr>
+<tr>
+<td>.agents/skills/fde-project-init/assets/project-template.json</td>
+<td>版本化的目录、用途、规则和生成文档定义</td>
+</tr>
+<tr>
+<td>.agents/skills/fde-project-init/scripts/init_project.py</td>
+<td>无本机绝对路径的薄命令行入口</td>
+</tr>
+<tr>
+<td>backend/project_template.py</td>
+<td>模板加载、校验、渲染及只读检查</td>
+</tr>
+<tr>
+<td>backend/project_creation.py</td>
+<td>预览确认、登记及可恢复文件输出</td>
+</tr>
+<tr>
+<td>backend/cli.py</td>
+<td>命令行参数、进程锁和错误退出</td>
+</tr>
+<tr>
+<td>tests/test_project_template.py、tests/test_skill_workflow.py</td>
+<td>模板、双入口、移动 fork、冲突及重试验收</td>
+</tr>
+</tbody>
+</table>
+<p>修改模板后提升模板版本，维护 Skill 与说明，再运行：</p>
+<pre><code class="language-sh">uv run --frozen python -m unittest discover -s tests -p 'test_*.py' -v
+uv run --frozen ruff check .
+node --check frontend/app.js
+uv run --frozen python tools/render_docs.py
+</code></pre>
+<p>所有实测用隔离临时项目和数据目录。修改八个顶层目录或业务版本关系属于兼容契约变更，需要显式适配和迁移，不能通过模板更新覆盖历史项目。本次无需数据库结构升级；模板版本与应用版本、结构版本、业务版本分别维护。</p></body></html>
