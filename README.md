@@ -46,6 +46,6 @@ docs/              使用、开发、恢复与历史资料
 legacy/demo/       冻结旧 Demo 与模拟输入，供迁移和回归使用
 ```
 
-fork 后从[开发指南](docs/开发指南.md)开始；修改项目初始化规则见[初始化说明](docs/项目初始化规范.md)。旧 Demo 文档已集中到[历史归档](docs/archive/README.md)。
+fork 后从[开发指南](docs/开发指南.md)开始；项目创建规则和完整操作集中在[初始化 Skill](.agents/skills/fde-project-init/SKILL.md)。旧 Demo 文档已集中到[历史归档](docs/archive/README.md)。
 
 [全部文档](docs/README.md) · [接手状态](docs/接手状态.md) · [版本记录](CHANGELOG.md)
