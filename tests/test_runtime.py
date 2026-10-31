@@ -3,7 +3,6 @@ from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import copy
 import hashlib
-import importlib.util
 import json
 import os
 import re
@@ -17,10 +16,12 @@ import unittest
 import urllib.error
 import urllib.request
 
-PACKAGE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(PACKAGE / 'app'))
-import server
-import seed_demo
+REPOSITORY = Path(__file__).resolve().parents[1]
+LEGACY = REPOSITORY / 'legacy' / 'demo'
+sys.path.insert(0, str(LEGACY / 'app'))
+# Match the frozen demo's script-style imports without changing its source.
+import server  # noqa: E402
+import seed_demo  # noqa: E402
 
 
 def free_port():
@@ -57,7 +58,7 @@ class StoreChecks(unittest.TestCase):
         self.assertEqual(self.store.state()['active_project']['id'], portfolio['projects'][0]['id'])
 
     def test_seed_resume_preserves_progress_selection_and_sources(self):
-        original_hash = digest_tree(PACKAGE / '演示输入')
+        original_hash = digest_tree(LEGACY / '演示输入')
         state = self.store.state()
         project_id = state['active_project']['id']
         action_id = state['tasks'][0]['id']
@@ -70,7 +71,7 @@ class StoreChecks(unittest.TestCase):
         self.assertEqual(resumed.state()['active_project']['id'], second_id)
         self.assertEqual(resumed.state(project_id)['revision'], saved['revision'])
         self.assertEqual(resumed.state(project_id)['tasks'][0]['status'], '进行中')
-        self.assertEqual(original_hash, digest_tree(PACKAGE / '演示输入'))
+        self.assertEqual(original_hash, digest_tree(LEGACY / '演示输入'))
         self.assertTrue(list((Path(saved['active_project']['root']) / '工作台管理' / '备份').glob('*.json')))
 
     def test_versions_and_validation_stay_fixed(self):
@@ -121,7 +122,7 @@ class StoreChecks(unittest.TestCase):
 
     def test_all_seed_links_and_relations_are_self_contained(self):
         for folder, _ in seed_demo.PROJECTS:
-            root = PACKAGE / '演示输入' / folder
+            root = LEGACY / '演示输入' / folder
             raw = json.loads((root / '演示状态.json').read_text())
             for r in raw.get('requirements', []):
                 for v in r['versions']:
@@ -144,9 +145,9 @@ class LaunchChecks(unittest.TestCase):
         self.root = Path(self.temporary.name) / '独立解压目录'
         (self.root / 'app').mkdir(parents=True)
         for name in ('server.py', 'seed_demo.py'):
-            shutil.copy2(PACKAGE / 'app' / name, self.root / 'app' / name)
-        shutil.copy2(PACKAGE / 'app' / 'legacy_start.py', self.root / 'start.py')
-        shutil.copytree(PACKAGE / '演示输入', self.root / '演示输入')
+            shutil.copy2(LEGACY / 'app' / name, self.root / 'app' / name)
+        shutil.copy2(LEGACY / 'app' / 'legacy_start.py', self.root / 'start.py')
+        shutil.copytree(LEGACY / '演示输入', self.root / '演示输入')
         (self.root / 'app' / 'index.html').write_text('<meta name="workbench-token" content="__WORKBENCH_TOKEN__">')
         self.port = free_port()
         self.url = f'http://127.0.0.1:{self.port}'

@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>开发指南</h1>
+<p><a href="README.html">文档入口</a> · <a href="../AGENTS.html">Agent 规则</a> · <a href="接手状态.html">当前接手状态</a></p>
+<h2>从哪里开始</h2>
+<p>先读根目录 README、AGENTS、接手状态及架构决定，再核对当前代码。根目录 <code>start.py</code> 是现行启动入口，<code>启动演示.command</code> 也通过现行后端运行独立模拟模式。旧文档在 <code>docs/archive/</code>，不再用旧任务书中的 JSON 主存指令接手。</p>
+<table>
+<thead>
+<tr>
+<th>目录或模块</th>
+<th>责任</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>backend/api.py</td>
+<td>HTTP 请求、会话、同源检查与错误返回</td>
+</tr>
+<tr>
+<td>backend/service.py、project_creation.py</td>
+<td>应用流程、初始化、保存与持久文件重试</td>
+</tr>
+<tr>
+<td>backend/domain.py</td>
+<td>业务规则、版本关系与受限文件适配</td>
+</tr>
+<tr>
+<td>backend/repository.py、models.py</td>
+<td>SQLite 数据访问、事务、项目归属与审计</td>
+</tr>
+<tr>
+<td>backend/project_template.py</td>
+<td>仓库模板加载、渲染及只读初始化检查</td>
+</tr>
+<tr>
+<td>backend/config.py、cli.py、backup.py、transfer.py</td>
+<td>运行配置、维护命令、备份与旧数据迁移</td>
+</tr>
+<tr>
+<td>frontend/</td>
+<td>现行网页，不依赖旧 Demo 网页</td>
+</tr>
+<tr>
+<td>migrations/</td>
+<td>结构版本和显式升级</td>
+</tr>
+<tr>
+<td>legacy/demo/</td>
+<td>冻结 JSON Demo 与模拟输入，支撑演示初始化和旧数据回归</td>
+</tr>
+</tbody>
+</table>
+<h2>本地检查</h2>
+<pre><code class="language-sh">uv sync --frozen
+uv run --frozen python -m unittest discover -s tests -p 'test_*.py' -v
+uv run --frozen ruff check .
+node --check frontend/app.js
+uv run --frozen python tools/render_docs.py
+uv run --frozen python tools/check_docs.py
+</code></pre>
+<p>测试使用临时目录和随机本机端口，结束后退出测试子进程，不启动常驻服务。用户数据库、客户原件与备份不进入仓库；测试不能重置已有数据。</p>
+<p>修改初始化规则时读取 <a href="../.agents/skills/fde-project-init/SKILL.html">Skill</a> 和<a href="项目初始化规范.html">初始化说明</a>，页面和命令行必须共用同一模板及创建服务。迁移、备份、升级和数据库与文件的故障边界见<a href="架构决定.html">架构决定</a>。</p>
+<h2>文档与发布</h2>
+<p>Markdown 为正文源，HTML 为阅读稿，按上面的渲染命令同步。日常不导出 PDF/Word。文档入口按使用、开发、恢复和历史分开，README 保持简洁。</p>
+<p>短期分支开发，实际检查后合并 main。应用版本维护在 VERSION 与 pyproject.toml，依赖通过 uv.lock 锁定；数据库结构版本和初始化模板版本分别维护。标签必须指向已验证的提交，已发布版本不覆盖。</p>
+<p><code>uv run --frozen python tools/package_source.py --ref &lt;已验证标签&gt;</code> 从 Git 归档生成 <code>dist/</code> 下的源码包及校验清单，运行数据、缓存和本地截图不入包。<code>dist/</code>、<code>output/</code>、<code>.playwright-cli/</code> 和 Python 缓存可再生成，不作为源码长期保管；历史版本由 Git 标签追溯。</p></body></html>

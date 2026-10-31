@@ -412,12 +412,12 @@ class WorkbenchService(ProjectCreationMixin, DomainRules):
             if registry["projects"]:
                 return self.state()
             from .transfer import import_legacy
-            from app.server import WorkbenchStore
-            from app.seed_demo import ensure_demo
+            from legacy.demo.app.server import WorkbenchStore
+            from legacy.demo.app.seed_demo import ensure_demo
 
             with tempfile.TemporaryDirectory(prefix="fde-demo-seed-") as temp:
                 legacy = WorkbenchStore(Path(temp) / "runtime")
-                # app.seed_demo uses its own module imports only through existing store methods.
+                # Frozen demo fixtures are used only to build an isolated migration source.
                 ensure_demo(legacy)
                 import_legacy(self.data_dir, legacy.data_dir, expected_digest=None, managed_folder="演示项目")
             self.close()

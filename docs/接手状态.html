@@ -1,96 +1,28 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>接手状态</h1>
+<p><a href="README.html">文档入口</a> · <a href="开发指南.html">开发指南</a> · <a href="验证记录.html">验证记录</a></p>
 <p>更新时间：2026-10-31（Asia/Shanghai）。</p>
-<h2>当前版本与提交定位</h2>
-<p>当前应用 <code>0.2.0-alpha.4</code>，数据库结构 <code>0003</code>。仓库 Skill 与统一初始化已核验，由短期分支 <code>feat/project-init-skill</code> 合并到 <code>main</code>，以 <code>v0.2.0-alpha.4</code> 定位；执行 <code>git rev-parse v0.2.0-alpha.4^{commit}</code> 查看确定提交。上一交付为 <code>v0.2.0-alpha.3</code>；原持久化实现提交为 <code>e03c0af</code>，演示基线为 <code>a3c4050</code> / <code>v0.1.0-demo.1</code>。标签在全部检查通过后建立；无远端、未推送。</p>
-<p>独立产品目录 <code>/Users/soren/liangzhejia.com/Work/FDE Workshop/fde-workbench</code>；同级 <code>参考源码</code> 保留。基线文件清单归档于 docs/baseline/文件清单-demo.1.json，只描述原始演示包；现行源包生成 SOURCE-MANIFEST.json。</p>
-<h2>本次新建与项目移除</h2>
-<p>本轮新增仓库内 <code>.agents/skills/fde-project-init/SKILL.md</code>、版本化模板 <code>fde-delivery-project / 1.0.0</code> 与命令行初始化。页面和 Skill 脚本共用创建服务，创建时生成八目录、README/AGENTS/FDE项目规范的 Markdown 与 HTML；已有项目不自动补写。模板摘要随预览固定，待办保存文件快照，模板变化不改变旧待办。详细使用与研究入口见<a href="项目初始化规范.html">项目初始化说明</a>。</p>
-<p>正式 8777 实例已先停止并生成 <code>snapshot-a3cbaf508a1ceb59</code> 备份，再使用原个人数据目录启动 alpha.4。本轮无结构迁移，重启前后数据库全部 SQL 记录摘要一致，完整性与外键正常。浏览器新建验收使用临时实例，全部模拟目录与数据库已清理。</p>
-<p>“新建项目”可在显式选定的已有父目录创建八个交付目录与 README；只读预览、确认后登记与创建，拒绝覆盖同名目录。数据库登记与待执行文件操作同事务提交，文件失败显示待重试。</p>
-<p>项目管理提供“移除”确认、已移除列表与“恢复”。原件和全部业务历史保留；移除当前或最后一个项目后，选择和全局汇总正常回退，恢复沿用原标识。保存批次与本机审计覆盖移除/恢复，旧页面不能继续写已移除项目。</p>
-<p>2026-10-31 已停止并备份正式 8777 实例，将用户库从 0002 显式升级到 0003。升级前后按原列核对 22 张既有表的全部记录一致；正式库当前项目数为 0，模拟验证没有写入正式库。完整快照和升级前数据库均保留在用户目录 backups。服务已用原数据目录恢复，未操作其他端口实例。</p>
-<h2>已完成</h2>
-<table>
-<thead>
-<tr>
-<th>范围</th>
-<th>实际状态</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>工程</td>
-<td>独立 Git、冻结基线、功能分支、uv.lock、分层服务、自动检查</td>
-</tr>
-<tr>
-<td>主存</td>
-<td>SQLite 唯一正式主存、SQLAlchemy 分表、项目复合外键、revision、事务和审计</td>
-</tr>
-<tr>
-<td>历史</td>
-<td>需求/迭代关系保留，需求版本、迭代范围、构建归属和验证固定引用受保护</td>
-</tr>
-<tr>
-<td>迁移</td>
-<td>旧 JSON 预览/摘要、复制保留原件、候选库逐字段比较、幂等切换；失败保留源</td>
-</tr>
-<tr>
-<td>故障</td>
-<td>数据库失败回滚；持久文件待办，中断可重试，人工同名文件不覆盖</td>
-</tr>
-<tr>
-<td>数据</td>
-<td>用户目录与代码分离、正式空库、演示独立且模式绑定</td>
-</tr>
-<tr>
-<td>恢复</td>
-<td>Backup API、完整校验清单、新位置恢复、附件与托管原件回读、待办续写</td>
-</tr>
-<tr>
-<td>升级</td>
-<td>0001→0002 在备份候选库迁移、失败原库不变，未来/未知库拒绝</td>
-</tr>
-<tr>
-<td>接入</td>
-<td>指定目录先预览、确认登记、重新定位和缺失提示；临时模拟目录验证通过</td>
-</tr>
-<tr>
-<td>网页</td>
-<td>原总体/项目/版本/证据/管理交互保留；显示版本、数据与待重试状态</td>
-</tr>
-</tbody>
-</table>
-<h2>数据位置</h2>
-<p>默认个人目录为 <code>~/Library/Application Support/FDEWorkbench/personal</code>（macOS），演示为相邻 demo。支持显式 <code>--data-dir</code> 与 <code>FDE_WORKBENCH_DATA_DIR</code>；源码目录内的数据位置会被启动配置拒绝。</p>
-<p>持久化里程碑验证使用临时数据；随后按用户要求启动了正式个人模式，地址为 http://127.0.0.1:8777/，默认用户库已创建，原 8776 服务未操作。多项目修复的模拟项目和浏览器验证另用临时目录，不写入用户项目；修复后正式服务继续使用原数据目录。没有改写参考源码的 runtime 或归档。旧模拟 JSON 保留在迁移副本，但不作为正式服务可写主存。</p>
-<h2>本次多项目修复</h2>
-<p>顶部新增“项目管理”和“＋ 接入项目”；接入支持多路径逐项预览、勾选与继续添加，项目之间的行动、历史和版本关系保持独立。重复目录不重复创建，单项失败不回退其他成功项目。数据库结构没有变化，无需数据迁移或重新初始化。新增 API 回归在临时目录连续接入三个项目，验证隔离保存、重开和选择保持。Playwright 实际批量接入两个项目，再继续添加第三个；同时验证重复目录不重复创建、失效目录预览提示、旧 JSON 项接入失败而成功项保留，随后追加第四个模拟项目，确认关闭按钮恢复可用，并逐一切换四个项目。运行中的正式服务只需刷新网页加载新界面，未重置或重启用户库。</p>
-<h2>当前检查结果</h2>
-<p>当前完整检查 81 项通过（19.690 秒），包含原 67 项、模板专项 7 项及独立 Skill/fork 验收 7 项。Ruff、前端语法、Skill 校验、锁定依赖安装与差异检查通过。浏览器实际预览模板版本、目录用途及六份文档，展开工作约定并确认创建；落盘与只读检查结果一致，初始业务记录为空。</p>
-<p>新增验收覆盖中文/空格路径中的 fork、仓库外工作目录调用、预览不建库、错误摘要不写入、API/CLI 输出一致、缺失/非法模板拒绝、模板变化后的确认与新旧待办恢复、可编辑文档差异、特殊项目名保持原文。此前 alpha.3 完整检查为 67 项通过（15.536 秒），包含原 45 项、生命周期接口/文件验收 15 项、生命周期仓储/升级验收 7 项；浏览器新建、保存行动、移除最后项目、恢复并回看原行动均通过。</p>
-<p>验收覆盖创建中断与重试、归属不明目录拒绝认领、符号链接和父目录替换、二进制冲突不覆盖、移除后恢复固定引用、备份恢复已移除状态、0002 带数据升级和未来结构拒绝。</p>
-<h2>运行与检查</h2>
-<pre><code class="language-sh">uv sync --frozen
-uv run --frozen python start.py --no-browser
-uv run --frozen python start.py --stop
-uv run --frozen python start.py --mode demo --no-browser
-uv run --frozen python start.py --mode demo --stop
-uv run --frozen python -m unittest discover -s tests -p 'test_*.py' -v
-uv run --frozen ruff check .
-node --check frontend/app.js
-uv run --frozen python tools/render_docs.py
-</code></pre>
-<p>alpha.2 修复完整自动检查当时为 45 项通过，13.568 秒；Ruff 和前端语法检查通过。检查分布：原基线 9、持久化验收 20、仓储/升级 7、API/真实进程 9。此前 alpha.1 源码包在全新解压目录安装锁定依赖并通过当时全部 44 项检查（13.161 秒）。浏览器保存、停止重开和刷新后的持久内容均已实际核对；参考源码文件与基线差异为 0。具体覆盖见<a href="验证记录.html">验证记录</a>。已有测试客户端出现 Starlette 的 httpx 弃用提示，不影响当前结果；后续依赖升级时处理测试适配。</p>
-<h2>恢复入口</h2>
-<p>先停止对应服务，按<a href="运行与恢复.html">运行与恢复</a>生成一致性备份，恢复到不存在的新目录，核对项目和附件后以同一模式启动。外部项目原件不含在数据库备份里，需另行保管。未来结构不可删库规避，应保留原件使用匹配代码核对。</p>
-<p>文件输出待重试时可用页面按钮，或停止后运行 <code>python -m backend retry-exports --data-dir ... --project-id ...</code>。目录重定位会记录旧/新目录、操作主体并递增 revision；来源路径不存在时拒绝，不自动扫描寻找原件。</p>
-<h2>未完成与下一步</h2>
+<h2>当前状态</h2>
+<ul>
+<li>应用 <code>0.2.0-alpha.5</code>，SQLite 结构 <code>0003</code>，初始化模板 <code>fde-delivery-project / 1.0.0</code>。目录整理经短期分支 <code>chore/repository-layout</code> 合并 main，以 <code>v0.2.0-alpha.5</code> 定位；上一交付为 <code>87c0521 / v0.2.0-alpha.4</code>。</li>
+<li>用户已要求停止全部 FDE 服务：正式 8777、旧演示 8776 和遗留演练实例已停止。本轮只整理和测试，不自动重启工作台。</li>
+<li>个人本机版已实现多项目接入、标准项目初始化、可恢复移除、行动与固定版本关联、SQLite 持久化、旧 JSON 迁移、备份恢复和显式升级。</li>
+<li>模型调用、团队协作、云部署与真实客户系统运行未实现；不把模拟记录当成批准、部署或采用结果。</li>
+</ul>
+<h2>当前目录</h2>
+<p>现行入口为根目录 <code>start.py</code>，代码在 backend/frontend，数据库迁移在 migrations，初始化 Skill 在 .agents/skills。冻结旧服务与模拟输入位于 legacy/demo，用于旧数据兼容、显式演示模式和回归；文件内容未改。</p>
+<p>README 是入门入口；docs/README 按使用、开发、恢复分类。旧研发交接、任务书与演示走读在 docs/archive/demo-0.1，只作为历史资料。原始清单 docs/baseline/文件清单-demo.1.json 继续描述原包，不随目录变化改写。</p>
+<p>原演示基线为 <code>a3c4050 / v0.1.0-demo.1</code>；最初持久化实现为 <code>e03c0af</code>。后续版本通过 CHANGELOG、Git 标签和验证记录追溯，接手不依赖聊天历史。</p>
+<h2>数据与恢复</h2>
+<p>默认 macOS 个人目录为 <code>~/Library/Application Support/FDEWorkbench/personal</code>，演示为相邻 demo；可显式指定源码之外的 --data-dir。用户数据、外部原件和备份不属于本轮清理范围，也不进入源码包。</p>
+<p>上一轮升级至 alpha.4 前保留了快照 <code>snapshot-a3cbaf508a1ceb59</code>；随后核对数据库记录不变。本轮不修改数据库、不升级结构、不补写已有项目，也不清理同级参考源码或其运行资料。</p>
+<p>保存失败、迁移、备份、升级和独立恢复的操作统一见<a href="运行与恢复.html">运行与恢复</a>。新建项目文件待办沿用原快照重试，不能通过手改导出 JSON 补写。</p>
+<h2>检查结果</h2>
+<p>目录整理后完整自动检查为 81 项通过（19.156 秒），覆盖迁移、持久化、引用、创建与恢复、模板及移动 fork。Ruff、前端语法、文档生成与 34 份文档的本地引用检查通过；52 个冻结文件与迁移前逐字节一致。检查在临时数据中完成，子进程退出；服务继续停止。完整证据见<a href="验证记录.html">验证记录</a>。</p>
+<h2>下一步</h2>
 <ol>
-<li>在用户明确指定的真实项目副本上实测接入、失效来源与目录移动。当前重定位核对相对路径存在，不证明外部原件内容未变；下一阶段补来源指纹对照和更细的冲突体验。</li>
-<li>实现 AI 候选流程：明确材料输入范围、来源、旧值/新值、未知项、调用失败与去重；候选人工确认后入账。当前无实际模型调用、无模型凭据读取，不能把“工作方法”静态说明称为 AI 已实现。</li>
-<li>增加长期规模、跨系统安装、长期备份保留与附件导入管理的真实使用验证。当前附件目录可备份恢复，尚无完整附件管理界面。</li>
-<li>多人、跨设备、云部署、真实客户系统运行、采用数据采集均未实现。当前不宣称生产就绪、断电无损或客户项目通过验收。</li>
+<li>在明确授权的真实项目副本上验证来源指纹与目录移动；目前只核对相对路径存在，不证明原件内容未变。</li>
+<li>补充日常使用体验：按日期回顾、操作时间显示，以及跨项目更新后保留全局视图。</li>
+<li>实现带来源、旧值/新值与未知项的 AI 候选流程，由人确认后入账；当前不读取模型凭据。</li>
+<li>继续实测跨系统安装、长期数据规模、备份保留与附件管理。</li>
 </ol>
-<p>按用户优先范围，本轮交付个人本机工程化与持久化里程碑，同时完成模拟目录接入闭环。后续从上述未完成项继续，不改写已发布版本，不把未运行能力写成完成。</p>
-<h2>文档约定</h2>
-<p>Markdown 正文源、HTML 阅读稿；<code>tools/render_docs.py</code> 同步阅读稿。未明确要求不导出 PDF/Word，旧导出过期按归档规则保留。本轮未生成 PDF/Word。</p></body></html>
+<p>文档维护 Markdown 正文源和 HTML 阅读稿；按明确要求导出 PDF/Word。运行 <code>uv run --frozen python tools/render_docs.py</code> 同步阅读稿，使用 tools/check_docs.py 检查本地引用。无远端、未推送。</p></body></html>

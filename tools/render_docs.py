@@ -4,9 +4,9 @@ import re
 import markdown
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ['README.md', 'CHANGELOG.md', 'AGENTS.md', '研发交接.md', '工程化研发任务书.md']
-SOURCES += [str(p.relative_to(ROOT)) for p in (ROOT / 'docs').glob('*.md')]
-SOURCES += ['.agents/skills/fde-project-init/SKILL.md']
+SOURCES = ['README.md', 'CHANGELOG.md', 'AGENTS.md']
+SOURCES += [str(p.relative_to(ROOT)) for p in sorted((ROOT / 'docs').rglob('*.md'))]
+SOURCES += ['.agents/skills/fde-project-init/SKILL.md', 'legacy/demo/README.md']
 for name in SOURCES:
     source = ROOT / name
     text = source.read_text()

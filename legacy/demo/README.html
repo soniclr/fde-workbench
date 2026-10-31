@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>冻结演示基线</h1>
+<p><a href="../../README.html">现行工作台入口</a> · <a href="../../docs/archive/demo-0.1/研发交接.html">历史演示文档</a></p>
+<p>这里保留 <code>0.1.0-demo.1</code> 的演示代码与模拟输入，用于旧 JSON 迁移、演示初始化和基线回归。目录迁移只改变仓库位置，原文件内容保持不变。</p>
+<table>
+<thead>
+<tr>
+<th>目录或文件</th>
+<th>当前用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>app/server.py</td>
+<td>旧 JSON 工作台状态与迁移源适配</td>
+</tr>
+<tr>
+<td>app/seed_demo.py</td>
+<td>将冻结模拟输入复制到临时副本，供迁移和独立演示初始化</td>
+</tr>
+<tr>
+<td>app/index.html、app/app.js、app/style.css</td>
+<td>旧界面基线，保留原版本供对照</td>
+</tr>
+<tr>
+<td>app/legacy_start.py</td>
+<td>启动器测试的解压基线；测试时复制为临时目录的 start.py</td>
+</tr>
+<tr>
+<td>演示输入/</td>
+<td>三个冻结模拟项目及固定版本、来源引用，不是用户运行数据</td>
+</tr>
+</tbody>
+</table>
+<p>现行产品从仓库根目录 <code>start.py</code> 启动，使用 <code>backend/</code>、<code>frontend/</code> 和独立用户目录中的 SQLite。需要演示时使用根目录 <code>启动演示.command</code> 或 <code>start.py --mode demo</code>，不要直接用本目录旧服务写正式数据。</p>
+<p>这些文件仍被 <code>backend/service.py</code>、<code>tests/test_persistence.py</code> 和 <code>tests/test_runtime.py</code> 使用，不能按重复源码清除。研究旧行为时先复制到独立临时位置；不在此目录生成 runtime，不改写冻结输入，也不把模拟结果当作客户批准或实际运行证据。</p>
+<p>文档以 Markdown 为正文源、HTML 为阅读稿；本目录只维护本说明的阅读稿，不批量生成冻结输入或旧源码的派生文件。</p></body></html>

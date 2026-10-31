@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>文档入口</h1>
+<p><a href="../README.html">返回项目</a></p>
+<h2>使用工作台</h2>
+<table>
+<thead>
+<tr>
+<th>文档</th>
+<th>解决什么问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="使用指南.html">使用指南</a></td>
+<td>多项目日常工作、新建、接入、移除与恢复</td>
+</tr>
+<tr>
+<td><a href="项目初始化规范.html">项目初始化与 Skill</a></td>
+<td>标准目录、命令行初始化、fork 后调整规范</td>
+</tr>
+<tr>
+<td><a href="运行与恢复.html">运行与恢复</a></td>
+<td>数据位置、旧 JSON 迁移、备份、升级和故障恢复</td>
+</tr>
+</tbody>
+</table>
+<h2>开发与接手</h2>
+<table>
+<thead>
+<tr>
+<th>文档</th>
+<th>解决什么问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="开发指南.html">开发指南</a></td>
+<td>代码分层、检查命令和发布方式</td>
+</tr>
+<tr>
+<td><a href="接手状态.html">接手状态</a></td>
+<td>当前版本、验证范围、服务状态和下一步</td>
+</tr>
+<tr>
+<td><a href="架构决定.html">架构决定</a></td>
+<td>唯一主存、历史引用与故障边界的设计依据</td>
+</tr>
+<tr>
+<td><a href="验证记录.html">验证记录</a></td>
+<td>各版本实际核验的结果</td>
+</tr>
+<tr>
+<td><a href="../CHANGELOG.html">版本记录</a></td>
+<td>各次交付的范围</td>
+</tr>
+<tr>
+<td><a href="../AGENTS.html">Agent 规则</a></td>
+<td>接手与修改工程必须保持的约束</td>
+</tr>
+</tbody>
+</table>
+<h2>历史资料</h2>
+<p><a href="archive/README.html">历史归档</a>只用于追溯旧 Demo 阶段，不作为当前启动或开发指令。冻结源码和模拟材料集中在 <code>legacy/demo/</code>，仍用于迁移与回归，不能作为无用文件删除。</p>
+<p>文档以 Markdown 为正文源、同目录 HTML 为阅读稿；只在明确要求时导出 PDF/Word。运行 <code>uv run --frozen python tools/render_docs.py</code> 同步阅读稿，运行 <code>uv run --frozen python tools/check_docs.py</code> 检查本地链接。</p></body></html>

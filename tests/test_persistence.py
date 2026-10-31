@@ -12,8 +12,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from app.server import WorkbenchStore
-from app.seed_demo import ensure_demo
+from legacy.demo.app.server import WorkbenchStore
+from legacy.demo.app.seed_demo import ensure_demo
 from backend.backup import create_backup, restore_backup, verify_backup
 from backend.domain import WorkbenchError
 from backend.service import WorkbenchService

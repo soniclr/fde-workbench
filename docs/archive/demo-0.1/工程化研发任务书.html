@@ -1,9 +1,9 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>FDE 工作台｜工程化研发任务书</h1>
-<p><strong>执行入口已更新。</strong> 本文保留演示基线的原始任务、验收和研发顺序；当前持久化里程碑见 <a href="docs/接手状态.html">接手状态</a> 与 <a href="docs/验证记录.html">验证记录</a>。<code>0.2.0-alpha.4</code> 采用 FastAPI / SQLAlchemy / Alembic，正式主存为独立用户目录 SQLite。后文“当前为 JSON、尚未实现”描述接手前的 <code>0.1.0-demo.1</code>，不能替代当前代码状态。</p>
-<p><a href="README.html">使用入口</a> · <a href="研发交接.html">产品与数据关系</a> · <a href="CHANGELOG.html">版本记录</a></p>
+<p><strong>历史归档 · 0.1.0-demo.1。</strong> 本文记录旧 JSON 演示阶段的设计与操作，不作为现行接手指令。当前使用见<a href="../../../README.html">项目入口</a>，开发从<a href="../../接手状态.html">接手状态</a>开始。</p>
+<p><a href="../../../README.html">使用入口</a> · <a href="研发交接.html">产品与数据关系</a> · <a href="../../../CHANGELOG.html">版本记录</a></p>
 <h2>拿什么继续开发</h2>
 <p>用本包作为研发起点。把源码包解压到一个独立的产品目录，例如<code>fde-workbench</code>，再让下一位 AI Agent 打开该目录。这里的 Agent 指能读取文件、修改代码并运行程序的 AI 开发助手；新对话不会自动继承之前的讨论，所以产品目标、限制与检查方法必须留在文件中。</p>
-<p>当前源码版本为<code>0.1.0-demo.1</code>，记录在<a href="VERSION">VERSION</a>。源码包包含演示程序、冻结模拟输入、测试及交接说明，不包含 Git 历史、你已经操作过的记录或正式数据库。</p>
+<p>当前源码版本为<code>0.1.0-demo.1</code>，记录在<a href="../../../VERSION">VERSION</a>。源码包包含演示程序、冻结模拟输入、测试及交接说明，不包含 Git 历史、你已经操作过的记录或正式数据库。</p>
 <p>如果只需要继续开发，直接使用源码包。如果要保留已保存的演示记录，先在原位置停止本包服务，另行复制完整<code>runtime</code>及需要保留的<code>保存的演示记录</code>，核对各项目的<code>工作台管理/管理记录.json</code>后再继续。不要执行<code>--reset</code>来备份。</p>
 <p>当前项目注册表保存绝对目录位置。把旧<code>runtime</code>直接覆盖到另一个解压位置，不等于已经完成迁移。迁移程序需要预览旧位置、重绑目标位置并核对关联；旧副本先保留。仅把页面上看得到的内容复制给下一个 Agent，也不能代替数据交接。</p>
 <h2>首个正式目标</h2>
@@ -160,7 +160,7 @@
 </table>
 <p>Git 是代码历史工具；tag 是指向一次确定代码提交的版本标签。源码 ZIP 的文件名不能代替 Git 历史。版本采用<code>主版本.次版本.修订号</code>及必要的预发布后缀；已发布版本不覆盖原内容，修正后发布新版本。<a href="https://semver.org/lang/zh-CN/">语义化版本规范</a>。当前仍是演示预发布阶段，尚未承诺稳定接口。</p>
 <p>在新解压的独立产品目录核对<code>git status</code>，确认没有落入其他项目仓库后建立自己的仓库。复现测试通过再提交初始基线、建立<code>v0.1.0-demo.1</code>标签。后续在短期功能分支开发，检查通过再合并到<code>main</code>；迁移脚本和变更说明跟代码一起提交。不要修改全局 Git 身份，也不要自动创建远程仓库或推送。</p>
-<p>本包提供<a href=".gitignore">.gitignore</a>，排除运行数据、数据库、附件、备份、日志和密钥；提交前仍要检查暂存清单。已经被跟踪的文件不会因新增忽略规则自动移除。用户指定在其他位置存放数据时，同样不能把它们提交进源码仓库。</p>
+<p>本包提供<a href="../../../.gitignore">.gitignore</a>，排除运行数据、数据库、附件、备份、日志和密钥；提交前仍要检查暂存清单。已经被跟踪的文件不会因新增忽略规则自动移除。用户指定在其他位置存放数据时，同样不能把它们提交进源码仓库。</p>
 <h3>业务版本继续沿用你的目录</h3>
 <p>例如<code>02需求/政策冲突处理/v1</code>与<code>v2</code>独立；<code>04开发情况/冲突处理迭代/范围v1</code>可以关联多个确定的需求版本。同一需求也能被多个迭代实现。构建固定当时的需求版本与迭代范围；验证再固定构建、输入资料、配置、环境和原始输出。</p>
 <p>后来增加需求 v2，不得反过来改写旧构建或旧验证。发布计划、实际部署、客户确认和最终交付分别留证。应用升级到另一版，也不会把所有客户项目的需求版本同步加一。</p>

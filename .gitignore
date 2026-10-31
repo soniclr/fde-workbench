@@ -1,6 +1,8 @@
 # User data is separate from source releases.
 /runtime/
 /保存的演示记录/
+/legacy/demo/runtime/
+/legacy/demo/保存的演示记录/
 /data/
 /backups/
 /logs/
