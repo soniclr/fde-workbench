@@ -26,6 +26,8 @@ projects = Table(
     Column("name", Text, nullable=False),
     Column("root", Text, nullable=False, unique=True),
     Column("demo", Boolean, nullable=False),
+    Column("archived", Boolean, nullable=False, server_default="0"),
+    Column("archived_at", String),
     Column("position", Integer, nullable=False),
     Column("registry_extra", JSON, nullable=False),
     Column("kind", String, nullable=False),

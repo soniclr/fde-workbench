@@ -22,9 +22,10 @@ from .domain import (
     MANAGEMENT,
 )
 from .repository import Repository
+from .project_creation import ProjectCreationMixin
 
 
-class WorkbenchService(DomainRules):
+class WorkbenchService(ProjectCreationMixin, DomainRules):
     def __init__(self, data_dir, mode="personal"):
         require(mode in {"personal", "demo"}, "工作模式不正确")
         raw = Path(data_dir).expanduser()
@@ -99,7 +100,11 @@ class WorkbenchService(DomainRules):
     def state(self, project_id=None):
         with self.lock:
             registry = self._registry()
-            common = {"projects": registry["projects"], "runtime": self._runtime_info()}
+            common = {
+                "projects": registry["projects"],
+                "runtime": self._runtime_info(),
+                "archived_projects": self.repository.archived_projects(),
+            }
             if not registry["projects"]:
                 return {
                     **self.empty_state(""),
@@ -181,7 +186,18 @@ class WorkbenchService(DomainRules):
                 "projects": projects,
                 "active_project_id": registry.get("active_project_id"),
                 "runtime": self._runtime_info(),
+                "archived_projects": self.repository.archived_projects(),
             }
+
+    def remove_project(self, project_id, revision):
+        with self.lock:
+            self.repository.archive_project(project_id, revision)
+            return self.state()
+
+    def restore_project(self, project_id, revision):
+        with self.lock:
+            self.repository.restore_project(project_id, revision)
+            return self.state(project_id)
 
     def select(self, project_id):
         with self.lock:
@@ -210,9 +226,17 @@ class WorkbenchService(DomainRules):
     def connect(self, preview_token, name=None, demo=False):
         with self.lock:
             preview = self.previews.get(preview_token)
-            require(preview and time.monotonic() - preview["created"] < 1800, "预览已失效，请重新预览", 409)
+            require(
+                preview
+                and preview.get("kind", "connect") == "connect"
+                and time.monotonic() - preview["created"] < 1800,
+                "预览已失效，请重新预览",
+                409,
+            )
             root = self._project_root(preview["root"])
             registry = self._registry()
+            archived = next((p for p in self.repository.archived_projects() if p["root"] == str(root)), None)
+            require(not archived, "该项目已从工作台移除，请在项目管理的已移除列表恢复，历史记录仍保留", 409)
             existing = next((p for p in registry["projects"] if p["root"] == str(root)), None)
             if existing:
                 return self.select(existing["id"])
@@ -243,7 +267,13 @@ class WorkbenchService(DomainRules):
     def rebind(self, project_id, preview_token):
         with self.lock:
             preview = self.previews.get(preview_token)
-            require(preview and time.monotonic() - preview["created"] < 1800, "重新定位预览已失效", 409)
+            require(
+                preview
+                and preview.get("kind", "connect") == "connect"
+                and time.monotonic() - preview["created"] < 1800,
+                "重新定位预览已失效",
+                409,
+            )
             root = self._project_root(preview["root"])
             require(not self.repository.pending_operations(project_id), "请先完成原目录的待重试文件操作", 409)
             stored = self.repository.load(project_id)
@@ -315,13 +345,15 @@ class WorkbenchService(DomainRules):
             return self.state(project_id)
 
     def _write_operation(self, operation):
+        if operation.get("kind") == "create_project":
+            self._prepare_created_root(operation)
         _, _, root = self._project(operation["project_id"])
         require(str(root) == operation["root"], "操作原目录变化，请恢复原位置后重试", 409)
         for relative, content in operation["docs"]:
             path = self.safe_path(root, relative)
             if path.exists():
                 require(
-                    path.is_file() and path.read_text(encoding="utf-8") == content,
+                    path.is_file() and path.read_bytes() == content.encode("utf-8"),
                     "输出位置有不同内容，未覆盖；请核对后重试：" + relative,
                     409,
                 )
@@ -376,7 +408,7 @@ class WorkbenchService(DomainRules):
     def demo(self):
         require(self.mode == "demo", "正式模式不自动加载演示项目，请使用独立 --mode demo 数据目录", 403)
         with self.lock:
-            registry = self._registry()
+            registry = self.repository.registry(include_archived=True)
             if registry["projects"]:
                 return self.state()
             from .transfer import import_legacy

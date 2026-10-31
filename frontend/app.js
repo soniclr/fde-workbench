@@ -1,12 +1,14 @@
 'use strict';
 const token = document.querySelector('meta[name="workbench-token"]').content;
 const h = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const localTime = value => {const date=new Date(value);return Number.isNaN(date.getTime())?'时间待核对':date.toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})+'（北京时间）';};
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const tag = (text, tone='gray') => `<span class="tag ${tone}">${h(text)}</span>`;
 let state = {projects:[], requirements:[], iterations:[], tasks:[], validations:[], decisions:[], deployments:[], deliveries:[], activity:[], tree:[], unmapped_candidates:[]};
 let view='home', busy=false, preview=null, rebindTarget=null, lastSave='', taskFilter='全部';
 let portfolio={projects:[]}, portfolioError='', stageFilter='全部';
 let projectImport=[];
+let projectCreatePreview=null, projectCreateDraft={parent_path:'',name:''}, projectRemovalTarget=null;
 const globalViews=['home','all_projects','project_management','all_actions','attention','review','methods'];
 const isGlobal=()=>globalViews.includes(view);
 const stageOutputs=['问题与边界','方案与取舍','可运行实现','输出与阻塞','运行与恢复','使用与反馈','组件与边界'];
@@ -44,10 +46,11 @@ async function saveAction(type,payload){
 function setFormBusy(value){dialog.querySelectorAll('button[type="submit"]').forEach(b=>{b.disabled=value;b.textContent=value?'正在保存…':(b.dataset.label||'保存到本地');});}
 const headings={project_management:['项目管理','持续接入多个项目，分别管理目录、版本和行动；在总览统一查看。'],methods:['工作方法','把工作中的判断，变成可追溯的记录和可以继续推进的动作。'],home:['工作总览','先看全局，再进入项目；每一项推进都能回到依据。'],all_projects:['全部项目','业务目标、当前阶段、风险与下一检查点，分别看清。'],all_actions:['跨项目行动','从所有已接入项目汇总；每项行动仍保存在所属项目。'],attention:['等待与决定','集中跟进受阻行动、等待事项和还未取得的客户决定。'],review:['工作回顾','回看所有项目已保存的结果和管理动作，再安排下一轮。'],overview:['项目概览','从目标和证据出发，沿具体版本把工作继续推进。'],tasks:['行动推进','明确要做什么、找谁、关联哪一版，以及完成后留下什么。'],relations:['需求、迭代与构建','分别管理版本，确认关联；不让新版自动改写历史。'],validations:['验证记录','选择本次实际检查的构建、需求、资料、配置和环境。'],decisions:['客户决定','记录有权角色的决定、范围与来源；会议和演示不自动等于批准。'],delivery:['部署与交付','登记实际发生的发布和交付；计划、部署、采用和验收分别核对。'],activity:['操作记录','这里显示已经保存的管理动作，关闭网页后仍可重新读取。']};
 function header(){const root=state.active_project?.root;return `<div class="header"><div><div class="eyebrow">${state.runtime?.mode==='demo'?'DEMO':'PERSONAL'} / ${isGlobal()?'WORKSPACE':'LOCAL PROJECT'} / ${view.toUpperCase()}</div><h1>${h(headings[view][0])}</h1><p class="subtitle">${h(headings[view][1])}</p></div><button class="outline-button" data-reload>${icon('route')}重新读取</button></div>${root&&!isGlobal()?`<div class="save-strip"><span>${lastSave?'● '+h(lastSave):'● 已连接本地项目 · 记录批次 '+h(state.revision)}</span><button class="linked" data-location>保存位置与写入范围 ↗</button></div>`:''}`;}
-function welcome(){const demo=state.runtime?.mode==='demo';return `<section class="welcome card"><div class="eyebrow">FDE / LOCAL WORKSPACE</div><h1>从项目目标，推进到有证据的下一步。</h1><p>保留你的交付目录，分别记录需求、迭代、构建和验证。关闭后可继续工作。</p><div class="welcome-buttons"><button class="primary" data-connect>预览并接入指定项目 ${icon('arrow')}</button>${demo?'<button class="outline-button" data-demo>读取演示项目</button>':''}</div><p class="small">已有旧版管理记录时，先按使用说明预览迁移。个人模式从空工作台开始。</p></section>`;}
+function welcome(){const demo=state.runtime?.mode==='demo';return `<section class="welcome card"><div class="eyebrow">FDE / LOCAL WORKSPACE</div><h1>从项目目标，推进到有证据的下一步。</h1><p>保留你的交付目录，分别记录需求、迭代、构建和验证。关闭后可继续工作。</p><div class="welcome-buttons"><button class="primary" data-create-project>新建项目 ${icon('arrow')}</button><button class="outline-button" data-connect>接入已有项目</button>${demo?'<button class="outline-button" data-demo>读取演示项目</button>':''}</div><p class="small">新建会建立项目目录和标准交付结构；已有目录可直接接入。已有旧版管理记录时，先按使用说明预览迁移。</p>${archivedProjects().length?`<button class="linked" data-view="project_management">查看并恢复已移除的 ${archivedProjects().length} 个项目 →</button>`:''}</section>`;}
 function runtimeStrip(){const r=state.runtime||portfolio.runtime||{};return `<div class="runtime-strip"><span>应用 ${h(r.app_version||'读取中')} · 结构 ${h(r.schema_version||'读取中')} · ${r.mode==='demo'?'演示模式':'个人模式'}</span><button class="linked" data-location>数据位置与备份 ↗</button></div>`;}
 function outputWarnings(){const warnings=state.warnings||[];if(!warnings.length)return '';return `<div class="warning" role="status">${warnings.map(h).join('<br>')}${state.save_status==='pending_files'?'<p><button class="outline-button" data-retry-exports>重试文件输出</button></p>':''}</div>`;}
 const projects=()=>Array.isArray(portfolio.projects)?portfolio.projects:[];
+const archivedProjects=()=>Array.isArray(portfolio.archived_projects)?portfolio.archived_projects:[];
 const readableProjects=()=>projects().filter(p=>p.available!==false&&!p.error);
 const projectItems=(p,key)=>Array.isArray(p[key])?p[key]:[];
 const allItems=key=>readableProjects().flatMap(p=>projectItems(p,key).map(item=>({...item,project:p})));
@@ -91,7 +94,7 @@ function render(){
   document.querySelector('.current-project>span').textContent=isGlobal()?'工作范围':'当前项目';
   document.getElementById('sidebar-project').textContent=isGlobal()?`${projects().length} 个已接入项目`:(state.active_project?.name||'尚未接入');document.getElementById('sidebar-save').textContent=isGlobal()?'总览汇总各项目已保存的记录。进入项目后继续推进。':projectId()?'管理记录保存在独立用户数据目录，交付材料沿用项目目录。':'从目录预览开始，再确认接入。';
   document.querySelector('label[for="project-picker"]').textContent=isGlobal()?'工作范围':'当前项目';
-  document.getElementById('project-picker').innerHTML=`<option value="" ${isGlobal()?'selected':''}>全部项目 · 工作总览</option>`+(state.projects||[]).map(p=>`<option value="${h(p.id)}" ${!isGlobal()&&p.id===projectId()?'selected':''}>${h(p.name)}</option>`).join('')+'<option value="__add_project__">＋ 接入另一个项目…</option>';
+  document.getElementById('project-picker').innerHTML=`<option value="" ${isGlobal()?'selected':''}>全部项目 · 工作总览</option>`+(state.projects||[]).map(p=>`<option value="${h(p.id)}" ${!isGlobal()&&p.id===projectId()?'selected':''}>${h(p.name)}</option>`).join('')+'<option value="__new_project__">＋ 新建项目…</option><option value="__add_project__">＋ 接入另一个项目…</option>';
   document.querySelectorAll('[data-new-task],[data-record]').forEach(b=>b.disabled=!projects().length&&!projectId());
   const portfolioWarning=portfolioError?`<div class="warning">总览读取未完成：${h(portfolioError)}。请重新读取后再核对。</div>`:projects().some(p=>p.available===false||p.error)?`<div class="warning">有 ${projects().filter(p=>p.available===false||p.error).length} 个项目暂时无法读取，行动与决定统计仅包含可读取的项目。请在全部项目中核对目录位置。</div>`:'';
   let content=header()+portfolioWarning+welcome();if(isGlobal()&&(projects().length||['methods','project_management'].includes(view))){const views={home:globalOverview,all_projects:allProjects,project_management:projectManagement,all_actions:allActions,attention,review:workReview,methods:workMethods};content=header()+portfolioWarning+views[view]()+`<footer class="footer"><span>项目阶段、风险和行动状态分别记录；需求与构建版本保持独立。</span><button class="linked" data-view="project_management">管理多个项目 →</button></footer>`;}else if(projectId()&&!isGlobal()){const views={overview,tasks,relations,validations,decisions,delivery,activity};content=header()+(view==='overview'?projectContext():'')+views[view]()+`<footer class="footer"><span>已连接：${h(state.active_project.root)}<br>管理状态保存到独立 SQLite；需求与构建版本不自动跟随最新版。</span><button class="linked" data-location>查看保存位置 →</button></footer>`;}
@@ -102,8 +105,79 @@ const area=(name,label,value='',required=true)=>`<label class="form-field wide">
 function select(name,label,options,selected='',required=true){return `<label class="form-field">${h(label)}<select aria-label="${h(label)}" name="${h(name)}" ${required?'required':''}>${options.map(x=>{const value=typeof x==='string'?x:x.value,text=typeof x==='string'?x:x.label;return `<option value="${h(value)}" ${value===selected?'selected':''}>${h(text)}</option>`;}).join('')}</select></label>`;}
 function versionChecks(name='requirement_versions',selected=[]){return `<fieldset class="version-checks wide"><legend>关联需求版本</legend>${versions().length?versions().map(v=>`<label><input type="checkbox" name="${h(name)}" value="${h(v.id)}" ${selected.includes(v.id)?'checked':''}>${h(v.requirement)} · ${h(v.name)} <span>${h(v.status||'')}</span></label>`).join(''):'<p>尚无需求版本，先确认关联或新建。</p>'}</fieldset>`;}
 function form(type,fields,extra=''){return `<form id="action-form" data-type="${h(type)}"><div class="form-project-context"><span>保存到项目</span><b>${h(state.active_project?.name||'尚未选择')}</b></div><div class="form-grid">${fields}</div>${extra}<div id="form-error" class="form-error" hidden role="alert"></div><div class="form-footer"><p>保存会更新本项目的管理记录；新建版本文件保留原件，已有历史引用不变。</p><button type="submit" class="primary" data-label="保存到本地">保存到本地</button></div></form>`;}
-function projectDirectoryList(){return projects().map(p=>`<article><div><b>${h(p.name)}</b><p>${h(p.root)}</p>${p.available===false?`<p class="read-error">${h(p.error||'项目目录暂时无法读取')}</p>`:''}</div><div class="project-directory-actions"><button class="outline-button" data-open-project="${h(p.id)}">进入项目</button><button class="linked" data-rebind="${h(p.id)}">重新定位</button></div></article>`).join('');}
-function projectManagement(){return `<section class="card">${cardHead('已接入项目 · '+projects().length+' 个','每个项目保留独立的目录、记录和版本关系')}<div class="pad"><div class="action-toolbar"><p>可以继续增加项目；接入新项目会保留已有项目。</p><button class="primary" data-connect>＋ 接入项目</button></div><div class="demo-directory-list">${projectDirectoryList()||empty('还没有接入项目。点击“接入项目”，可以一次填写多个项目路径。')}</div></div></section>`;}
+function projectDirectoryList(){
+ return projects().map(p=>`<article><div><b>${h(p.name)}</b><p>${h(p.root)}</p>${p.available===false?`<p class="read-error">${h(p.error||'项目目录暂时无法读取')}</p>`:''}</div><div class="project-directory-actions"><button class="outline-button" data-open-project="${h(p.id)}">进入项目</button><button class="linked" data-rebind="${h(p.id)}">重新定位</button><button class="linked project-remove" data-remove-project="${h(p.id)}" aria-label="移除 ${h(p.name)}">移除</button></div></article>`).join('');
+}
+function archivedProjectList(){
+ return archivedProjects().map(p=>`<article><div><b>${h(p.name)}</b><p>${h(p.root)}</p><p>项目文件和历史记录已保留${p.archived_at?' · 移除时间：'+h(localTime(p.archived_at)):''}</p></div><button class="outline-button" data-restore-project="${h(p.id)}" aria-label="恢复 ${h(p.name)}">恢复项目</button></article>`).join('');
+}
+function projectManagement(){
+ return `<section class="card">${cardHead('已接入项目 · '+projects().length+' 个','每个项目保留独立的目录、记录和版本关系')}<div class="pad"><div class="action-toolbar project-management-tools"><p>创建新项目，或接入已有目录。</p><button class="primary" data-create-project>新建项目</button><button class="outline-button" data-connect>＋ 接入项目</button></div><div class="demo-directory-list">${projectDirectoryList()||empty('还没有使用中的项目。可以新建、接入已有目录，或恢复下方已移除的项目。')}</div></div></section><section class="card removed-projects">${cardHead('已移除项目 · '+archivedProjects().length+' 个','不计入当前总览；全部历史保留，可恢复继续工作')}<div class="pad"><div class="demo-directory-list">${archivedProjectList()||empty('没有已移除项目。')}</div></div></section>`;
+}
+function setProjectDialogBusy(value){
+ dialog.querySelectorAll('button,input,select,textarea').forEach(el=>{el.disabled=value;});
+}
+function applyProjectState(next){
+ const prior=new Map(projects().map(p=>[p.id,p]));
+ state=next;
+ portfolio={...portfolio,projects:(next.projects||[]).map(p=>{
+  const item={...prior.get(p.id),...p};
+  if(p.id===next.active_project?.id){for(const key of ['context','requirements','iterations','tasks','validations','decisions','deployments','deliveries','revision','activity'])item[key]=next[key];}
+  return item;
+ }),archived_projects:next.archived_projects||archivedProjects()};
+ lastSave='';
+}
+function openCreateProject(draft={parent_path:'',name:''}){
+ if(busy)return;
+ projectCreatePreview=null;
+ projectCreateDraft={parent_path:draft.parent_path||'',name:draft.name||''};
+ show('新建项目',`<p>选择一个已存在的父目录，并为新项目命名。先预览将创建的位置与交付目录，确认后建立项目。</p><form id="create-project-preview-form"><div class="form-grid"><label class="form-field wide">父目录的完整路径<input name="parent_path" aria-label="父目录的完整路径" value="${h(projectCreateDraft.parent_path)}" required maxlength="4096" placeholder="例如 /Users/you/Projects"></label><label class="form-field wide">新项目名称<input name="name" aria-label="新项目名称" value="${h(projectCreateDraft.name)}" required maxlength="100" placeholder="例如 客服知识助手"></label></div><p class="small">已有项目目录请使用“接入已有项目”。新建不会替换同名目录。</p><div id="form-error" class="form-error" hidden role="alert"></div><div class="form-footer"><button class="outline-button" type="button" data-connect>接入已有项目</button><button class="primary" type="submit">预览新项目</button></div></form>`,'CREATE PROJECT');
+}
+function createProjectReview(value){
+ projectCreatePreview=value;
+ show('确认新建项目',`<p><b>${h(value.name)}</b></p><p class="project-location">${h(value.root)}</p><div class="connect-summary"><b>将创建的标准交付目录</b><ul class="project-folder-list">${(value.folders||[]).map(folder=>`<li>${h(folder)}</li>`).join('')}</ul><p>创建项目目录及上述子目录，并将新项目加入工作台。已有项目文件不会被覆盖。</p>${(value.warnings||[]).map(w=>`<p>${h(w)}</p>`).join('')}</div><div id="form-error" class="form-error" hidden role="alert"></div><div class="form-footer"><button class="outline-button" data-edit-create-project>返回修改</button><button class="primary" data-confirm-create-project>确认新建项目</button></div>`,'CREATE REVIEW');
+}
+async function confirmCreateProject(){
+ if(busy||!projectCreatePreview)return;
+ busy=true;setProjectDialogBusy(true);
+ try{
+  const next=await api('/api/projects/create',{preview_token:projectCreatePreview.preview_token});
+  applyProjectState(next);projectCreatePreview=null;
+  await refreshPortfolio();dialog.close();view=projectId()?'overview':'project_management';render();window.scrollTo(0,0);
+  notify(next.save_status==='pending_files'?'项目已登记，目录或文件创建待重试，请按页面提示处理。':'项目已创建，可填写业务目标并安排下一步。',next.save_status==='pending_files');
+ }catch(error){formError(error.message);}
+ finally{busy=false;setProjectDialogBusy(false);}
+}
+function openRemoveProject(id){
+ if(busy)return;
+ const project=projects().find(p=>p.id===id);
+ if(!project||!Number.isInteger(project.revision)){notify('请重新读取项目管理，再移除所选项目。',true);return;}
+ projectRemovalTarget={...project};
+ show('从工作台移除项目',`<p>将移除 <b>${h(project.name)}</b>：</p><p class="project-location">${h(project.root)}</p><div class="project-removal-note"><p>项目将从当前总览、项目选择器和跨项目行动中移除。</p><p><b>项目文件与全部历史记录保留，可在“项目管理 → 已移除项目”恢复。</b></p></div><div id="form-error" class="form-error" hidden role="alert"></div><div class="form-footer"><button class="outline-button" data-cancel-project-removal>保留项目</button><button class="outline-button project-remove" data-confirm-remove-project>确认移除项目</button></div>`,'REMOVE PROJECT');
+}
+async function removeProject(){
+ if(busy||!projectRemovalTarget)return;
+ busy=true;setProjectDialogBusy(true);
+ const target=projectRemovalTarget;
+ try{
+  const next=await api('/api/projects/remove',{project_id:target.id,revision:target.revision});
+  applyProjectState(next);await refreshPortfolio();dialog.close();projectRemovalTarget=null;view='project_management';render();window.scrollTo(0,0);
+  notify('已从工作台移除“'+target.name+'”，文件和历史记录已保留，可在下方恢复。');
+ }catch(error){formError(error.message+(error.status===409?'。请核对提示；记录已变化时关闭窗口并重新读取。':''));}
+ finally{busy=false;setProjectDialogBusy(false);}
+}
+async function restoreProject(id,button){
+ if(busy)return;
+ const target=archivedProjects().find(p=>p.id===id);
+ if(!target||!Number.isInteger(target.revision)){notify('请重新读取已移除项目列表，再恢复所选项目。',true);return;}
+ busy=true;button.disabled=true;
+ try{
+  const next=await api('/api/projects/restore',{project_id:target.id,revision:target.revision});
+  applyProjectState(next);await refreshPortfolio();if(dialog.open)dialog.close();view='project_management';render();window.scrollTo(0,0);
+  notify('已恢复“'+target.name+'”，原有记录和版本关系继续保留。');
+ }catch(error){notify(error.message+(error.status===409?'。请重新读取后核对。':''),true);}
+ finally{busy=false;button.disabled=false;dialog.querySelector('.dialog-close').disabled=false;}
+}
 function openConnect(targetId=null,initialPaths=''){
  if(busy)return;preview=null;rebindTarget=targetId;
  if(targetId){show('重新定位项目目录',`<p>为此项目指定新目录，保留对象标识和固定版本关系。</p><form id="preview-form"><label class="form-field">项目目录的完整路径<input name="path" required maxlength="4096" placeholder="例如 /Users/you/Projects/客户项目"></label><div id="form-error" class="form-error" hidden role="alert"></div><div class="form-footer"><p>将核对已有需求、迭代与证据的相对路径。</p><button class="primary" type="submit">预览新位置</button></div></form>`,'RELOCATE PROJECT');return;}
@@ -159,6 +233,13 @@ document.addEventListener('click',async event=>{
  if(b.hasAttribute('data-tour'))return openTour();
  if(b.hasAttribute('data-confirm-projects'))return connectProjects();
  if(b.hasAttribute('data-edit-project-paths'))return openConnect(null,projectImport.map(p=>p.path).join('\n'));
+ if(b.hasAttribute('data-create-project'))return openCreateProject();
+ if(b.hasAttribute('data-edit-create-project'))return openCreateProject(projectCreateDraft);
+ if(b.hasAttribute('data-confirm-create-project'))return confirmCreateProject();
+ if(b.dataset.removeProject)return openRemoveProject(b.dataset.removeProject);
+ if(b.hasAttribute('data-cancel-project-removal')){if(!busy)dialog.close();return;}
+ if(b.hasAttribute('data-confirm-remove-project'))return removeProject();
+ if(b.dataset.restoreProject)return restoreProject(b.dataset.restoreProject,b);
  if(b.hasAttribute('data-connect'))return openConnect();
  if(b.dataset.rebind)return openConnect(b.dataset.rebind);
  if(b.hasAttribute('data-retry-exports')){if(busy)return;busy=true;try{state=await api('/api/retry-exports',{project_id:projectId()});render();notify(state.save_status==='pending_files'?'仍有文件输出待重试，请核对提示。':'文件输出已完成。',state.save_status==='pending_files');}catch(e){notify(e.message,true);}finally{busy=false;}return;}
@@ -174,6 +255,16 @@ document.addEventListener('click',async event=>{
 });
 document.addEventListener('submit',async event=>{
  const f=event.target;if(!(f instanceof HTMLFormElement))return;event.preventDefault();const fd=new FormData(f);
+ if(f.id==='create-project-preview-form'){
+  if(busy)return;
+  projectCreateDraft={parent_path:String(fd.get('parent_path')).trim(),name:String(fd.get('name')).trim()};
+  if(!projectCreateDraft.parent_path||!projectCreateDraft.name){formError('请填写父目录的完整路径和新项目名称。');return;}
+  busy=true;setProjectDialogBusy(true);
+  try{createProjectReview(await api('/api/projects/create-preview',projectCreateDraft));}
+  catch(error){formError(error.message);}
+  finally{busy=false;setProjectDialogBusy(false);}
+  return;
+ }
  if(f.id==='project-import-form'){if(busy)return;const paths=[...new Set(String(fd.get('paths')).split(/\r?\n/).map(p=>p.trim().replace(/^(["'])(.*)\1$/,'$2')).filter(Boolean))];if(!paths.length||paths.length>20||paths.some(p=>p.length>4096)){formError('请填写 1–20 个具体项目路径，每行一个，每个路径不超过 4096 字符。');return;}busy=true;const b=f.querySelector('button[type="submit"]');b.disabled=true;try{await previewProjects(paths);}catch(error){formError(error.message);}finally{busy=false;b.disabled=false;}return;}
  if(f.id==='preview-form'){if(busy)return;busy=true;const b=f.querySelector('button[type="submit"]');b.disabled=true;try{previewView(await api('/api/preview',{path:String(fd.get('path')).trim()}));}catch(e){formError(e.message);}finally{busy=false;b.disabled=false;}return;}
  if(f.id==='link-choice'){const entry={path:String(fd.get('path')),name:String(fd.get('name')),version:String(fd.get('version')||'')};if(fd.get('kind')==='iteration')openIteration(entry);else if(fd.get('kind')==='build')openBuild('',entry);else openRequirement(entry);return;}
@@ -184,7 +275,7 @@ document.addEventListener('submit',async event=>{
  await saveAction(f.dataset.type,payload);
 });
 document.addEventListener('change',async event=>{
- if(event.target.id==='project-picker'){if(event.target.value==='__add_project__'){event.target.value=isGlobal()?'':projectId()||'';openConnect();return;}if(!event.target.value){view='home';stageFilter='全部';render();window.scrollTo(0,0);return;}try{await selectProject(event.target.value);notify('已切换到所选项目。');}catch(e){render();notify(e.message,true);}}
+ if(event.target.id==='project-picker'){if(event.target.value==='__new_project__'){event.target.value=isGlobal()?'':projectId()||'';openCreateProject();return;}if(event.target.value==='__add_project__'){event.target.value=isGlobal()?'':projectId()||'';openConnect();return;}if(!event.target.value){view='home';stageFilter='全部';render();window.scrollTo(0,0);return;}try{await selectProject(event.target.value);notify('已切换到所选项目。');}catch(e){render();notify(e.message,true);}}
  if(event.target.id==='task-filter'){taskFilter=event.target.value;render();}
  if(event.target.name==='iteration_id'&&event.target.closest('#action-form')?.dataset.type.includes('build')){const i=lists('iterations').find(x=>x.id===event.target.value);dialog.querySelectorAll('[name="requirement_versions"]').forEach(c=>c.checked=(i?.requirementVersions||[]).includes(c.value));}
  if(event.target.name==='build_id'){const b=builds().find(x=>x.id===event.target.value);dialog.querySelectorAll('[name="requirement_version_ids"]').forEach(c=>c.checked=(b?.requirementVersions||[]).includes(c.value));}

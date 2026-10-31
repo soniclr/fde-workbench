@@ -1,5 +1,13 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>FDE 工作台版本记录</h1>
 <p><a href="README.html">使用入口</a> · <a href="工程化研发任务书.html">工程化研发任务书</a></p>
+<h2>0.2.0-alpha.3｜新建、移除与恢复项目（2026-10-31）</h2>
+<ul>
+<li>页面新建项目：显式父目录和名称、只读预览、确认后建立标准交付目录并登记；拒绝覆盖已有目录。</li>
+<li>项目与创建文件待办在同一数据库事务登记；目录写入失败明确显示待重试，独占创建与归属标记保护已有资料。</li>
+<li>项目管理提供移除确认、已移除列表和恢复；保留原件、历史、标识和固定引用，移除后退出当前汇总。</li>
+<li>生命周期动作校验 revision、递增保存批次并写审计；移除当前或最后一个项目会更新选择；旧页面不能继续修改已移除项目。</li>
+<li>数据库结构 0003，旧库先备份并在候选库升级后切换；不重建或重置现有用户库。</li>
+</ul>
 <h2>0.2.0-alpha.2｜多项目接入修复（2026-10-30）</h2>
 <ul>
 <li>增加明确的“项目管理”和“＋ 接入项目”入口，持续展示已接入项目并允许继续添加。</li>

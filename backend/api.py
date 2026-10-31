@@ -39,6 +39,19 @@ class RebindRequest(SelectRequest):
     preview_token: str = Field(min_length=1, max_length=200)
 
 
+class ProjectCreatePreviewRequest(RequestFields):
+    parent_path: str = Field(min_length=1, max_length=4096)
+    name: str = Field(min_length=1, max_length=100)
+
+
+class PreviewTokenRequest(RequestFields):
+    preview_token: str = Field(min_length=1, max_length=200)
+
+
+class ProjectRevisionRequest(SelectRequest):
+    revision: StrictInt = Field(ge=0)
+
+
 class ActionRequest(SelectRequest):
     revision: StrictInt = Field(ge=0)
     type: str = Field(min_length=1, max_length=100)
@@ -174,6 +187,22 @@ def create_app(
     @app.post("/api/rebind")
     def rebind(body: RebindRequest):
         return store.rebind(body.project_id, body.preview_token)
+
+    @app.post("/api/projects/create-preview")
+    def preview_create_project(body: ProjectCreatePreviewRequest):
+        return store.preview_create_project(body.parent_path, body.name)
+
+    @app.post("/api/projects/create")
+    def create_project(body: PreviewTokenRequest):
+        return store.create_project(body.preview_token)
+
+    @app.post("/api/projects/remove")
+    def remove_project(body: ProjectRevisionRequest):
+        return store.remove_project(body.project_id, body.revision)
+
+    @app.post("/api/projects/restore")
+    def restore_project(body: ProjectRevisionRequest):
+        return store.restore_project(body.project_id, body.revision)
 
     @app.post("/api/select")
     def select(body: SelectRequest):

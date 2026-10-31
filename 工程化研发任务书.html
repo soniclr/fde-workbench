@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>FDE 工作台｜工程化研发任务书</h1>
-<p><strong>执行入口已更新。</strong> 本文保留演示基线的原始任务、验收和研发顺序；当前持久化里程碑见 <a href="docs/接手状态.html">接手状态</a> 与 <a href="docs/验证记录.html">验证记录</a>。<code>0.2.0-alpha.1</code> 采用 FastAPI / SQLAlchemy / Alembic，正式主存为独立用户目录 SQLite。后文“当前为 JSON、尚未实现”描述接手前的 <code>0.1.0-demo.1</code>，不能替代当前代码状态。</p>
+<p><strong>执行入口已更新。</strong> 本文保留演示基线的原始任务、验收和研发顺序；当前持久化里程碑见 <a href="docs/接手状态.html">接手状态</a> 与 <a href="docs/验证记录.html">验证记录</a>。<code>0.2.0-alpha.3</code> 采用 FastAPI / SQLAlchemy / Alembic，正式主存为独立用户目录 SQLite。后文“当前为 JSON、尚未实现”描述接手前的 <code>0.1.0-demo.1</code>，不能替代当前代码状态。</p>
 <p><a href="README.html">使用入口</a> · <a href="研发交接.html">产品与数据关系</a> · <a href="CHANGELOG.html">版本记录</a></p>
 <h2>拿什么继续开发</h2>
 <p>用本包作为研发起点。把源码包解压到一个独立的产品目录，例如<code>fde-workbench</code>，再让下一位 AI Agent 打开该目录。这里的 Agent 指能读取文件、修改代码并运行程序的 AI 开发助手；新对话不会自动继承之前的讨论，所以产品目标、限制与检查方法必须留在文件中。</p>

@@ -152,6 +152,18 @@ def restore_backup(backup, destination):
                         payload = json.loads(raw)
                         if payload.get("root") == root:
                             payload["root"] = str(new)
+                            if payload.get("kind") == "create_project":
+                                old_parent = Path(payload["parent"])
+                                if old_parent.is_relative_to(original):
+                                    relative_parent = old_parent.relative_to(original)
+                                    staged_parent = temporary / relative_parent
+                                    if staged_parent.is_dir():
+                                        stat = staged_parent.stat()
+                                        payload["parent"] = str(destination / relative_parent)
+                                        payload["parent_identity"] = {
+                                            "device": stat.st_dev,
+                                            "inode": stat.st_ino,
+                                        }
                             conn.execute(
                                 "UPDATE operations SET payload=? WHERE id=?",
                                 (json.dumps(payload, ensure_ascii=False), op_id),

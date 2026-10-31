@@ -1,8 +1,12 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>接手状态</h1>
-<p>更新时间：2026-10-30（Asia/Shanghai）。</p>
+<p>更新时间：2026-10-31（Asia/Shanghai）。</p>
 <h2>当前版本与提交定位</h2>
-<p>应用 <code>0.2.0-alpha.2</code>，数据库结构 <code>0002</code>。当前交付代码以独立仓库 <code>main</code> 的标签 <code>v0.2.0-alpha.2</code> 定位；执行 <code>git rev-parse v0.2.0-alpha.1^{commit}</code> 查看确定提交。原持久化实现提交为 <code>e03c0af</code>；本次在其基础上补齐多项目接入界面与回归。基线为 <code>a3c4050</code> / <code>v0.1.0-demo.1</code>。标签只在本轮全部核对通过后建立；无远端、未推送。</p>
+<p>应用 <code>0.2.0-alpha.3</code>，数据库结构 <code>0003</code>。当前交付代码以独立仓库 <code>main</code> 的标签 <code>v0.2.0-alpha.3</code> 定位；执行 <code>git rev-parse v0.2.0-alpha.3^{commit}</code> 查看确定提交。原持久化实现提交为 <code>e03c0af</code>；本次在其基础上补齐多项目接入界面与回归。基线为 <code>a3c4050</code> / <code>v0.1.0-demo.1</code>。标签只在本轮全部核对通过后建立；无远端、未推送。</p>
 <p>独立产品目录 <code>/Users/soren/liangzhejia.com/Work/FDE Workshop/fde-workbench</code>；同级 <code>参考源码</code> 保留。基线文件清单归档于 docs/baseline/文件清单-demo.1.json，只描述原始演示包；现行源包生成 SOURCE-MANIFEST.json。</p>
+<h2>本次新建与项目移除</h2>
+<p>“新建项目”可在显式选定的已有父目录创建八个交付目录与 README；只读预览、确认后登记与创建，拒绝覆盖同名目录。数据库登记与待执行文件操作同事务提交，文件失败显示待重试。</p>
+<p>项目管理提供“移除”确认、已移除列表与“恢复”。原件和全部业务历史保留；移除当前或最后一个项目后，选择和全局汇总正常回退，恢复沿用原标识。保存批次与本机审计覆盖移除/恢复，旧页面不能继续写已移除项目。</p>
+<p>2026-10-31 已停止并备份正式 8777 实例，将用户库从 0002 显式升级到 0003。升级前后按原列核对 22 张既有表的全部记录一致；正式库当前项目数为 0，模拟验证没有写入正式库。完整快照和升级前数据库均保留在用户目录 backups。服务已用原数据目录恢复，未操作其他端口实例。</p>
 <h2>已完成</h2>
 <table>
 <thead>
@@ -59,6 +63,9 @@
 <p>持久化里程碑验证使用临时数据；随后按用户要求启动了正式个人模式，地址为 http://127.0.0.1:8777/，默认用户库已创建，原 8776 服务未操作。多项目修复的模拟项目和浏览器验证另用临时目录，不写入用户项目；修复后正式服务继续使用原数据目录。没有改写参考源码的 runtime 或归档。旧模拟 JSON 保留在迁移副本，但不作为正式服务可写主存。</p>
 <h2>本次多项目修复</h2>
 <p>顶部新增“项目管理”和“＋ 接入项目”；接入支持多路径逐项预览、勾选与继续添加，项目之间的行动、历史和版本关系保持独立。重复目录不重复创建，单项失败不回退其他成功项目。数据库结构没有变化，无需数据迁移或重新初始化。新增 API 回归在临时目录连续接入三个项目，验证隔离保存、重开和选择保持。Playwright 实际批量接入两个项目，再继续添加第三个；同时验证重复目录不重复创建、失效目录预览提示、旧 JSON 项接入失败而成功项保留，随后追加第四个模拟项目，确认关闭按钮恢复可用，并逐一切换四个项目。运行中的正式服务只需刷新网页加载新界面，未重置或重启用户库。</p>
+<h2>当前检查结果</h2>
+<p>完整检查 67 项通过（15.536 秒），包含原 45 项、生命周期接口/文件验收 15 项、生命周期仓储/升级验收 7 项。Ruff、前端语法、差异检查通过。浏览器实际新建项目、保存行动、移除最后项目、恢复并回看原行动均通过；所有此类操作在临时数据中完成，收尾停止服务并清理。</p>
+<p>验收覆盖创建中断与重试、归属不明目录拒绝认领、符号链接和父目录替换、二进制冲突不覆盖、移除后恢复固定引用、备份恢复已移除状态、0002 带数据升级和未来结构拒绝。</p>
 <h2>运行与检查</h2>
 <pre><code class="language-sh">uv sync --frozen
 uv run --frozen python start.py --no-browser
@@ -70,7 +77,7 @@ uv run --frozen ruff check .
 node --check frontend/app.js
 uv run --frozen python tools/render_docs.py
 </code></pre>
-<p>当前修复完整自动检查 45 项通过，13.568 秒；Ruff 和前端语法检查通过。检查分布：原基线 9、持久化验收 20、仓储/升级 7、API/真实进程 9。此前 alpha.1 源码包在全新解压目录安装锁定依赖并通过当时全部 44 项检查（13.161 秒）。浏览器保存、停止重开和刷新后的持久内容均已实际核对；参考源码文件与基线差异为 0。具体覆盖见<a href="验证记录.html">验证记录</a>。已有测试客户端出现 Starlette 的 httpx 弃用提示，不影响当前结果；后续依赖升级时处理测试适配。</p>
+<p>alpha.2 修复完整自动检查当时为 45 项通过，13.568 秒；Ruff 和前端语法检查通过。检查分布：原基线 9、持久化验收 20、仓储/升级 7、API/真实进程 9。此前 alpha.1 源码包在全新解压目录安装锁定依赖并通过当时全部 44 项检查（13.161 秒）。浏览器保存、停止重开和刷新后的持久内容均已实际核对；参考源码文件与基线差异为 0。具体覆盖见<a href="验证记录.html">验证记录</a>。已有测试客户端出现 Starlette 的 httpx 弃用提示，不影响当前结果；后续依赖升级时处理测试适配。</p>
 <h2>恢复入口</h2>
 <p>先停止对应服务，按<a href="运行与恢复.html">运行与恢复</a>生成一致性备份，恢复到不存在的新目录，核对项目和附件后以同一模式启动。外部项目原件不含在数据库备份里，需另行保管。未来结构不可删库规避，应保留原件使用匹配代码核对。</p>
 <p>文件输出待重试时可用页面按钮，或停止后运行 <code>python -m backend retry-exports --data-dir ... --project-id ...</code>。目录重定位会记录旧/新目录、操作主体并递增 revision；来源路径不存在时拒绝，不自动扫描寻找原件。</p>

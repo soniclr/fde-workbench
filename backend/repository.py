@@ -96,25 +96,46 @@ class Repository:
                 )
                 connection.execute(update(m.settings).where(m.settings.c.id == 1).values(mode=mode))
 
-    def registry(self):
+    @staticmethod
+    def _registry_project(row):
+        result = {
+            **copy.deepcopy(row["registry_extra"]),
+            "id": row["id"],
+            "name": row["name"],
+            "root": row["root"],
+            "demo": bool(row["demo"]),
+        }
+        if row["archived"]:
+            result.update(archived=True, archived_at=row["archived_at"], revision=row["revision"])
+        return result
+
+    def registry(self, include_archived=False):
         with self.engine.connect() as connection:
-            rows = connection.execute(select(m.projects).order_by(m.projects.c.position)).mappings()
-            projects = [
-                {
-                    **copy.deepcopy(r["registry_extra"]),
-                    "id": r["id"],
-                    "name": r["name"],
-                    "root": r["root"],
-                    "demo": bool(r["demo"]),
-                }
-                for r in rows
-            ]
+            connection.exec_driver_sql("BEGIN")
+            query = select(m.projects).order_by(m.projects.c.position)
+            if not include_archived:
+                query = query.where(m.projects.c.archived.is_(False))
+            projects = [self._registry_project(row) for row in connection.execute(query).mappings()]
             settings = connection.execute(select(m.settings)).mappings().first()
             return {
                 "kind": STATE_KIND,
                 "projects": projects,
                 "active_project_id": settings["active_project_id"] if settings else None,
             }
+
+    def archived_projects(self):
+        with self.engine.connect() as connection:
+            rows = connection.execute(
+                select(m.projects).where(m.projects.c.archived.is_(True)).order_by(m.projects.c.position)
+            ).mappings()
+            return [self._registry_project(row) for row in rows]
+
+    @staticmethod
+    def _active_project(connection, project_id):
+        row = connection.execute(select(m.projects).where(m.projects.c.id == project_id)).mappings().first()
+        require(row is not None, "项目不存在，请重新读取", 404)
+        require(not row["archived"], "项目已从工作台移除，请先恢复项目", 409)
+        return row
 
     def has_import(self, import_id):
         with self.engine.connect() as connection:
@@ -304,7 +325,7 @@ class Repository:
         for table in tables:
             connection.execute(delete(table).where(table.c.project_id == project_id))
 
-    def import_projects(self, projects, active_project_id=None, import_id=None):
+    def import_projects(self, projects, active_project_id=None, import_id=None, operations=None):
         with self._write() as connection:
             if import_id and connection.execute(select(m.imports).where(m.imports.c.id == import_id)).first():
                 return {"imported": 0, "duplicate": True, "import_id": import_id}
@@ -345,6 +366,26 @@ class Repository:
                 connection.execute(
                     update(m.settings).where(m.settings.c.id == 1).values(active_project_id=active)
                 )
+            imported_states = {project["id"]: state for project, state in projects}
+            for operation in operations or []:
+                require(isinstance(operation, dict) and operation.get("id"), "文件操作缺少幂等标识", 409)
+                project_id = operation.get("project_id")
+                require(project_id in imported_states, "文件操作必须属于本次登记的项目", 409)
+                state = imported_states[project_id]
+                revision = operation.get("revision", state["revision"])
+                require(
+                    type(revision) is int and revision == state["revision"], "文件操作批次与项目不一致", 409
+                )
+                connection.execute(
+                    insert(m.operations).values(
+                        id=operation["id"],
+                        project_id=project_id,
+                        revision=revision,
+                        status="pending",
+                        payload=copy.deepcopy(operation),
+                        error=None,
+                    )
+                )
             if import_id:
                 connection.execute(insert(m.imports).values(id=import_id, created_at=now()))
             return {"imported": len(projects), "duplicate": False, "import_id": import_id}
@@ -357,6 +398,7 @@ class Repository:
             409,
         )
         with self._write() as connection:
+            self._active_project(connection, project_id)
             before = self._load(connection, project_id)
             require(
                 before["revision"] == before_revision, "记录已被其他页面更新，请刷新后再保存，避免覆盖", 409
@@ -442,20 +484,122 @@ class Repository:
 
     def select(self, project_id):
         with self._write() as connection:
-            require(
-                connection.execute(select(m.projects.c.id).where(m.projects.c.id == project_id)).first(),
-                "项目不存在",
-                404,
+            self._active_project(connection, project_id)
+            self._select(connection, project_id)
+
+    @staticmethod
+    def _select(connection, project_id):
+        if connection.execute(select(m.settings.c.id)).first():
+            connection.execute(
+                update(m.settings).where(m.settings.c.id == 1).values(active_project_id=project_id)
             )
-            if connection.execute(select(m.settings.c.id)).first():
-                connection.execute(
-                    update(m.settings).where(m.settings.c.id == 1).values(active_project_id=project_id)
+        else:
+            connection.execute(insert(m.settings).values(id=1, active_project_id=project_id))
+
+    def archive_project(self, project_id, revision):
+        return self._change_project_lifecycle(project_id, revision, archived=True)
+
+    def restore_project(self, project_id, revision):
+        return self._change_project_lifecycle(project_id, revision, archived=False)
+
+    def _change_project_lifecycle(self, project_id, revision, archived):
+        require(type(revision) is int and revision >= 0, "保存批次必须为非负整数", 409)
+        with self._write() as connection:
+            project = (
+                connection.execute(select(m.projects).where(m.projects.c.id == project_id)).mappings().first()
+            )
+            require(project is not None, "项目不存在，请重新读取", 404)
+            require(project["revision"] == revision, "项目已被其他页面更新，请重新读取后再操作", 409)
+            require(
+                bool(project["archived"]) != archived,
+                "项目已移除，请从已移除列表恢复" if archived else "项目已恢复，无需重复恢复",
+                409,
+            )
+            if archived:
+                require(
+                    connection.execute(
+                        select(m.operations.c.id).where(
+                            m.operations.c.project_id == project_id, m.operations.c.status == "pending"
+                        )
+                    ).first()
+                    is None,
+                    "项目有文件输出待重试，请完成后再移除",
+                    409,
                 )
+            before = self._load(connection, project_id)
+            after = copy.deepcopy(before)
+            after["revision"] = revision + 1
+            timestamp = now()
+            event = {
+                "sequence": len(after["activity"]) + 1,
+                "revision": after["revision"],
+                "type": "archive_project" if archived else "restore_project",
+                "summary": "从工作台移除项目（保留文件与历史）" if archived else "恢复项目到工作台",
+                "detail": "操作仅改变工作台中的展示与可操作状态；项目目录、对象标识和固定版本关系保留。",
+                "actor": "local-user",
+                "created_at": timestamp,
+            }
+            after["activity"].append(event)
+            archived_at = timestamp if archived else None
+            affected = connection.execute(
+                update(m.projects)
+                .where(
+                    m.projects.c.id == project_id,
+                    m.projects.c.revision == revision,
+                    m.projects.c.archived.is_(not archived),
+                )
+                .values(archived=archived, archived_at=archived_at, revision=after["revision"])
+            ).rowcount
+            require(affected == 1, "项目已被其他页面更新，请重新读取后再操作", 409)
+            connection.execute(
+                insert(m.activity).values(
+                    project_id=project_id, position=len(before["activity"]), **packed(event, ACTIVITY_FIELDS)
+                )
+            )
+            connection.execute(
+                insert(m.audit).values(
+                    id=uuid4().hex,
+                    project_id=project_id,
+                    revision=after["revision"],
+                    actor="local-user",
+                    created_at=timestamp,
+                    evidence="用户确认移除并保留资料" if archived else "用户确认恢复已移除项目",
+                    before={
+                        "archived": bool(project["archived"]),
+                        "archived_at": project["archived_at"],
+                        "root": project["root"],
+                        "state": before,
+                    },
+                    after={
+                        "archived": archived,
+                        "archived_at": archived_at,
+                        "root": project["root"],
+                        "state": after,
+                    },
+                )
+            )
+            if archived:
+                settings = connection.execute(select(m.settings)).mappings().first()
+                if settings is None or settings["active_project_id"] == project_id:
+                    fallback = connection.execute(
+                        select(m.projects.c.id)
+                        .where(m.projects.c.archived.is_(False))
+                        .order_by(m.projects.c.position)
+                        .limit(1)
+                    ).scalar_one_or_none()
+                    self._select(connection, fallback)
             else:
-                connection.execute(insert(m.settings).values(id=1, active_project_id=project_id))
+                self._select(connection, project_id)
+            return {
+                "id": project_id,
+                "archived": archived,
+                "archived_at": archived_at,
+                "revision": after["revision"],
+            }
 
     def rebind(self, project_id, root):
         with self._write() as connection:
+            self._active_project(connection, project_id)
             before = self._load(connection, project_id)
             project = (
                 connection.execute(select(m.projects).where(m.projects.c.id == project_id)).mappings().one()

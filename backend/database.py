@@ -13,8 +13,8 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.pool import NullPool
 from backend.domain import WorkbenchError
 
-SCHEMA_HEAD = "0002"
-KNOWN_REVISIONS = {"0001", "0002"}
+SCHEMA_HEAD = "0003"
+KNOWN_REVISIONS = {"0001", "0002", "0003"}
 ROOT = Path(__file__).resolve().parents[1]
 
 
