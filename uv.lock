@@ -84,7 +84,7 @@ wheels = [
 
 [[package]]
 name = "fde-workbench"
-version = "0.2.0a5"
+version = "0.2.0a6"
 source = { virtual = "." }
 dependencies = [
     { name = "alembic" },

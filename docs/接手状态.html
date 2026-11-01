@@ -1,11 +1,12 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>接手状态</h1>
 <p><a href="README.html">文档入口</a> · <a href="开发指南.html">开发指南</a> · <a href="验证记录.html">验证记录</a></p>
-<p>更新时间：2026-10-31（Asia/Shanghai）。</p>
+<p>更新时间：2026-11-01（Asia/Shanghai）。</p>
 <h2>当前状态</h2>
 <ul>
-<li>应用 <code>0.2.0-alpha.5</code>，SQLite 结构 <code>0003</code>，初始化模板 <code>fde-delivery-project / 1.0.0</code>。目录整理经短期分支 <code>chore/repository-layout</code> 合并 main，以 <code>v0.2.0-alpha.5</code> 定位；上一交付为 <code>87c0521 / v0.2.0-alpha.4</code>。</li>
-<li>最新文档修订将项目创建规范、命令和失败处理完整收进 <code>.agents/skills/fde-project-init/SKILL.md</code>，只引用自身模板和脚本；删除仓库外置的重复初始化说明页。应用代码与模板内容未变，不改写已有发布标签。</li>
-<li>用户已要求停止全部 FDE 服务：正式 8777、旧演示 8776 和遗留演练实例已停止。本轮只整理和测试，不自动重启工作台。</li>
+<li>应用 <code>0.2.0-alpha.6</code>，SQLite 结构 <code>0003</code>，初始化模板 <code>fde-delivery-project / 1.0.0</code>。停止入口修复经短期分支 <code>fix/launcher-stop-arguments</code> 合并 main，以 <code>v0.2.0-alpha.6</code> 定位；上一应用版本为 <code>v0.2.0-alpha.5</code>，其后 Skill 文档修订为 <code>ff87561</code>。</li>
+<li>正式与演示 <code>.command</code> 入口现使用 exec 并原样传递参数。此前 <code>./启动工作台.command --stop</code> 的 --stop 被忽略，会再次启动；当前脚本已修复，自定义目录与端口等参数同时生效。</li>
+<li>已用修复后的入口实际停止用户当前个人实例，SQLite 与项目资料保留；临时验证实例全部退出并清理，不自动重启常驻服务。</li>
+<li>项目创建规范、命令和失败处理完整保存在 <code>.agents/skills/fde-project-init/SKILL.md</code>，只引用自身模板和脚本；不依赖外部说明页。本轮不改初始化模板，不覆盖已有发布标签。</li>
 <li>个人本机版已实现多项目接入、标准项目初始化、可恢复移除、行动与固定版本关联、SQLite 持久化、旧 JSON 迁移、备份恢复和显式升级。</li>
 <li>模型调用、团队协作、云部署与真实客户系统运行未实现；不把模拟记录当成批准、部署或采用结果。</li>
 </ul>
@@ -18,7 +19,8 @@
 <p>上一轮升级至 alpha.4 前保留了快照 <code>snapshot-a3cbaf508a1ceb59</code>；随后核对数据库记录不变。本轮不修改数据库、不升级结构、不补写已有项目，也不清理同级参考源码或其运行资料。</p>
 <p>保存失败、迁移、备份、升级和独立恢复的操作统一见<a href="运行与恢复.html">运行与恢复</a>。新建项目文件待办沿用原快照重试，不能通过手改导出 JSON 补写。</p>
 <h2>检查结果</h2>
-<p>目录整理时完整自动检查为 81 项通过（19.156 秒），覆盖迁移、持久化、引用、创建与恢复、模板及移动 fork；52 个冻结文件与迁移前逐字节一致。本轮仅修订 Skill 与导航文档，独立核对 Skill 内部流程与文档引用，不重复启动工作台。检查使用临时数据，服务继续停止；完整证据见<a href="验证记录.html">验证记录</a>。</p>
+<p>当前完整自动检查为 84 项通过（21.143 秒），新增 3 项入口回归，实际执行两份 shell 脚本核对参数、工作目录、默认启动与失败退出。Ruff、zsh 语法和文档引用检查通过。</p>
+<p>正式与演示两种临时实例均实际通过 <code>.command</code> 启动和停止：使用含空格的数据目录、随机端口和 --no-browser，停止时从进程记录找到端口，重复停止不会启动；停止前后数据库记录摘要一致。临时数据已清理，服务保持停止。完整证据见<a href="验证记录.html">验证记录</a>。</p>
 <h2>下一步</h2>
 <ol>
 <li>在明确授权的真实项目副本上验证来源指纹与目录移动；目前只核对相对路径存在，不证明原件内容未变。</li>

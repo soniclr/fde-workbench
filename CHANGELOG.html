@@ -1,5 +1,12 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>FDE 工作台版本记录</h1>
 <p><a href="README.html">使用入口</a> · <a href="docs/开发指南.html">开发指南</a></p>
+<h2>0.2.0-alpha.6｜修复 .command 停止参数（2026-11-01）</h2>
+<ul>
+<li>正式与演示 <code>.command</code> 入口原样传递命令行参数，修复 <code>--stop</code> 被忽略、再次执行启动的问题。</li>
+<li>入口使用 exec 保留底层进程退出结果，支持含空格的自定义数据目录及端口、无浏览器启动等参数。</li>
+<li>README 与运行说明明确脚本停止命令；停止仍按数据目录、模式与服务身份核对，保留 SQLite 和原件。</li>
+<li>增加两个入口的实际参数、工作目录及失败退出回归，CI 安装 zsh 执行；结构 0003 与模板 1.0.0 不变。</li>
+</ul>
 <h2>0.2.0-alpha.5｜目录与文档整理（2026-10-31）</h2>
 <ul>
 <li>根 README 聚焦安装、首个项目、数据和仓库导航；使用、开发、恢复与历史资料从 docs/README 进入。</li>

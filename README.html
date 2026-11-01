@@ -1,15 +1,16 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>FDE 个人工作台</h1>
 <p>在本机同时推进多个客户项目，把目标、需求、迭代、构建、验证和交付证据连起来。管理状态保存到独立用户目录中的 SQLite，业务材料保留在各项目原目录。</p>
-<p>当前版本 <strong>0.2.0-alpha.5</strong> · 数据结构 <strong>0003</strong> · 个人本机预发布版。当前可用：多项目管理、版本关联、行动跟进、备份恢复及标准项目初始化；AI 模型调用、团队协作与云部署尚未实现。</p>
+<p>当前版本 <strong>0.2.0-alpha.6</strong> · 数据结构 <strong>0003</strong> · 个人本机预发布版。当前可用：多项目管理、版本关联、行动跟进、备份恢复及标准项目初始化；AI 模型调用、团队协作与云部署尚未实现。</p>
 <h2>快速开始</h2>
 <p>需要 uv 和 Python 3.11–3.13；已在 macOS / Python 3.12 验证。在仓库根目录运行：</p>
 <pre><code class="language-sh">uv sync --frozen
 uv run --frozen python start.py
 </code></pre>
-<p>也可双击 <code>启动工作台.command</code>。默认打开 <a href="http://127.0.0.1:8776/">http://127.0.0.1:8776/</a>；端口冲突时加 <code>--port 8777</code>。关闭网页后服务仍会运行，停止时使用相同的端口、模式和数据目录：</p>
-<pre><code class="language-sh">uv run --frozen python start.py --stop
+<p>也可双击 <code>启动工作台.command</code>。默认打开 <a href="http://127.0.0.1:8776/">http://127.0.0.1:8776/</a>；端口冲突时加 <code>--port 8777</code>。关闭网页后服务仍会运行，在仓库目录停止：</p>
+<pre><code class="language-sh">./启动工作台.command --stop
 </code></pre>
-<p>只想体验模拟项目：双击 <code>启动演示.command</code>，或运行 <code>uv run --frozen python start.py --mode demo</code>；结束后运行 <code>uv run --frozen python start.py --mode demo --stop</code>。演示使用独立数据目录。</p>
+<p>该命令等效于 <code>uv run --frozen python start.py --stop</code>。如启动时指定了 <code>--data-dir</code>，停止时也要指定相同目录；端口从该目录的进程记录读取。</p>
+<p>只想体验模拟项目：双击 <code>启动演示.command</code>，或运行 <code>./启动演示.command --no-browser</code>；结束后运行 <code>./启动演示.command --stop</code>。演示使用独立数据目录。两个 <code>.command</code> 入口均支持传递 <code>--stop</code>、<code>--data-dir</code>、<code>--port</code> 等参数。</p>
 <h2>开始一个项目</h2>
 <ul>
 <li><strong>新建项目</strong>：填写已有父目录和名称，预览后确认。按仓库 <a href=".agents/skills/fde-project-init/SKILL.html">初始化 Skill</a> 建立八个交付目录，以及项目说明、Agent 约定和 FDE 规范。</li>
