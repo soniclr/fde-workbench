@@ -9,6 +9,7 @@ let view='home', busy=false, preview=null, rebindTarget=null, lastSave='', taskF
 let portfolio={projects:[]}, portfolioError='', stageFilter='全部';
 let projectImport=[];
 let projectCreatePreview=null, projectCreateDraft={parent_path:'',name:''}, projectRemovalTarget=null;
+let projectInitializePreview=null, projectInitializePath='';
 const globalViews=['home','all_projects','project_management','all_actions','attention','review','methods'];
 const isGlobal=()=>globalViews.includes(view);
 const stageOutputs=['问题与边界','方案与取舍','可运行实现','输出与阻塞','运行与恢复','使用与反馈','组件与边界'];
@@ -46,7 +47,7 @@ async function saveAction(type,payload){
 function setFormBusy(value){dialog.querySelectorAll('button[type="submit"]').forEach(b=>{b.disabled=value;b.textContent=value?'正在保存…':(b.dataset.label||'保存到本地');});}
 const headings={project_management:['项目管理','持续接入多个项目，分别管理目录、版本和行动；在总览统一查看。'],methods:['工作方法','把工作中的判断，变成可追溯的记录和可以继续推进的动作。'],home:['工作总览','先看全局，再进入项目；每一项推进都能回到依据。'],all_projects:['全部项目','业务目标、当前阶段、风险与下一检查点，分别看清。'],all_actions:['跨项目行动','从所有已接入项目汇总；每项行动仍保存在所属项目。'],attention:['等待与决定','集中跟进受阻行动、等待事项和还未取得的客户决定。'],review:['工作回顾','回看所有项目已保存的结果和管理动作，再安排下一轮。'],overview:['项目概览','从目标和证据出发，沿具体版本把工作继续推进。'],tasks:['行动推进','明确要做什么、找谁、关联哪一版，以及完成后留下什么。'],relations:['需求、迭代与构建','分别管理版本，确认关联；不让新版自动改写历史。'],validations:['验证记录','选择本次实际检查的构建、需求、资料、配置和环境。'],decisions:['客户决定','记录有权角色的决定、范围与来源；会议和演示不自动等于批准。'],delivery:['部署与交付','登记实际发生的发布和交付；计划、部署、采用和验收分别核对。'],activity:['操作记录','这里显示已经保存的管理动作，关闭网页后仍可重新读取。']};
 function header(){const root=state.active_project?.root;return `<div class="header"><div><div class="eyebrow">${state.runtime?.mode==='demo'?'DEMO':'PERSONAL'} / ${isGlobal()?'WORKSPACE':'LOCAL PROJECT'} / ${view.toUpperCase()}</div><h1>${h(headings[view][0])}</h1><p class="subtitle">${h(headings[view][1])}</p></div><button class="outline-button" data-reload>${icon('route')}重新读取</button></div>${root&&!isGlobal()?`<div class="save-strip"><span>${lastSave?'● '+h(lastSave):'● 已连接本地项目 · 记录批次 '+h(state.revision)}</span><button class="linked" data-location>保存位置与写入范围 ↗</button></div>`:''}`;}
-function welcome(){const demo=state.runtime?.mode==='demo';return `<section class="welcome card"><div class="eyebrow">FDE / LOCAL WORKSPACE</div><h1>从项目目标，推进到有证据的下一步。</h1><p>保留你的交付目录，分别记录需求、迭代、构建和验证。关闭后可继续工作。</p><div class="welcome-buttons"><button class="primary" data-create-project>新建项目 ${icon('arrow')}</button><button class="outline-button" data-connect>接入已有项目</button>${demo?'<button class="outline-button" data-demo>读取演示项目</button>':''}</div><p class="small">新建会建立项目目录和标准交付结构；已有目录可直接接入。已有旧版管理记录时，先按使用说明预览迁移。</p>${archivedProjects().length?`<button class="linked" data-view="project_management">查看并恢复已移除的 ${archivedProjects().length} 个项目 →</button>`:''}</section>`;}
+function welcome(){const demo=state.runtime?.mode==='demo';return `<section class="welcome card"><div class="eyebrow">FDE / LOCAL WORKSPACE</div><h1>从项目目标，推进到有证据的下一步。</h1><p>保留你的交付目录，分别记录需求、迭代、构建和验证。关闭后可继续工作。</p><div class="welcome-buttons"><button class="primary" data-create-project>新建项目 ${icon('arrow')}</button><button class="outline-button" data-initialize-project>项目初始化</button><button class="outline-button" data-connect>接入已有项目</button>${demo?'<button class="outline-button" data-demo>读取演示项目</button>':''}</div><p class="small">新建会创建并接入项目；项目初始化可补齐指定目录的标准结构和文件，已有内容保留。已有旧版管理记录时，先按使用说明预览迁移。</p>${archivedProjects().length?`<button class="linked" data-view="project_management">查看并恢复已移除的 ${archivedProjects().length} 个项目 →</button>`:''}</section>`;}
 function runtimeStrip(){const r=state.runtime||portfolio.runtime||{};return `<div class="runtime-strip"><span>应用 ${h(r.app_version||'读取中')} · 结构 ${h(r.schema_version||'读取中')} · ${r.mode==='demo'?'演示模式':'个人模式'}</span><button class="linked" data-location>数据位置与备份 ↗</button></div>`;}
 function outputWarnings(){const warnings=state.warnings||[];if(!warnings.length)return '';return `<div class="warning" role="status">${warnings.map(h).join('<br>')}${state.save_status==='pending_files'?'<p><button class="outline-button" data-retry-exports>重试文件输出</button></p>':''}</div>`;}
 const projects=()=>Array.isArray(portfolio.projects)?portfolio.projects:[];
@@ -106,16 +107,16 @@ function select(name,label,options,selected='',required=true){return `<label cla
 function versionChecks(name='requirement_versions',selected=[]){return `<fieldset class="version-checks wide"><legend>关联需求版本</legend>${versions().length?versions().map(v=>`<label><input type="checkbox" name="${h(name)}" value="${h(v.id)}" ${selected.includes(v.id)?'checked':''}>${h(v.requirement)} · ${h(v.name)} <span>${h(v.status||'')}</span></label>`).join(''):'<p>尚无需求版本，先确认关联或新建。</p>'}</fieldset>`;}
 function form(type,fields,extra=''){return `<form id="action-form" data-type="${h(type)}"><div class="form-project-context"><span>保存到项目</span><b>${h(state.active_project?.name||'尚未选择')}</b></div><div class="form-grid">${fields}</div>${extra}<div id="form-error" class="form-error" hidden role="alert"></div><div class="form-footer"><p>保存会更新本项目的管理记录；新建版本文件保留原件，已有历史引用不变。</p><button type="submit" class="primary" data-label="保存到本地">保存到本地</button></div></form>`;}
 function projectDirectoryList(){
- return projects().map(p=>`<article><div><b>${h(p.name)}</b><p>${h(p.root)}</p>${p.available===false?`<p class="read-error">${h(p.error||'项目目录暂时无法读取')}</p>`:''}</div><div class="project-directory-actions"><button class="outline-button" data-open-project="${h(p.id)}">进入项目</button><button class="linked" data-rebind="${h(p.id)}">重新定位</button><button class="linked project-remove" data-remove-project="${h(p.id)}" aria-label="移除 ${h(p.name)}">移除</button></div></article>`).join('');
+ return projects().map(p=>`<article><div><b>${h(p.name)}</b><p>${h(p.root)}</p>${p.available===false?`<p class="read-error">${h(p.error||'项目目录暂时无法读取')}</p>`:''}</div><div class="project-directory-actions"><button class="outline-button" data-open-project="${h(p.id)}">进入项目</button><button class="linked" data-initialize-project="${h(p.root)}" aria-label="初始化 ${h(p.name)}">补齐初始化文件</button><button class="linked" data-rebind="${h(p.id)}">重新定位</button><button class="linked project-remove" data-remove-project="${h(p.id)}" aria-label="移除 ${h(p.name)}">移除</button></div></article>`).join('');
 }
 function archivedProjectList(){
  return archivedProjects().map(p=>`<article><div><b>${h(p.name)}</b><p>${h(p.root)}</p><p>项目文件和历史记录已保留${p.archived_at?' · 移除时间：'+h(localTime(p.archived_at)):''}</p></div><button class="outline-button" data-restore-project="${h(p.id)}" aria-label="恢复 ${h(p.name)}">恢复项目</button></article>`).join('');
 }
 function projectManagement(){
- return `<section class="card">${cardHead('已接入项目 · '+projects().length+' 个','每个项目保留独立的目录、记录和版本关系')}<div class="pad"><div class="action-toolbar project-management-tools"><p>创建新项目，或接入已有目录。</p><button class="primary" data-create-project>新建项目</button><button class="outline-button" data-connect>＋ 接入项目</button></div><div class="demo-directory-list">${projectDirectoryList()||empty('还没有使用中的项目。可以新建、接入已有目录，或恢复下方已移除的项目。')}</div></div></section><section class="card removed-projects">${cardHead('已移除项目 · '+archivedProjects().length+' 个','不计入当前总览；全部历史保留，可恢复继续工作')}<div class="pad"><div class="demo-directory-list">${archivedProjectList()||empty('没有已移除项目。')}</div></div></section>`;
+ return `<section class="card">${cardHead('已接入项目 · '+projects().length+' 个','每个项目保留独立的目录、记录和版本关系')}<div class="pad"><div class="action-toolbar project-management-tools"><p>新建项目、补齐标准结构，或接入已有目录。</p><button class="primary" data-create-project>新建项目</button><button class="outline-button" data-initialize-project>项目初始化</button><button class="outline-button" data-connect>＋ 接入项目</button></div><div class="demo-directory-list">${projectDirectoryList()||empty('还没有使用中的项目。可以新建、接入已有目录，或恢复下方已移除的项目。')}</div></div></section><section class="card removed-projects">${cardHead('已移除项目 · '+archivedProjects().length+' 个','不计入当前总览；全部历史保留，可恢复继续工作')}<div class="pad"><div class="demo-directory-list">${archivedProjectList()||empty('没有已移除项目。')}</div></div></section>`;
 }
 function setProjectDialogBusy(value){
- dialog.querySelectorAll('button,input,select,textarea').forEach(el=>{el.disabled=value||(el.hasAttribute('data-confirm-create-project')&&!projectCreatePreview);});
+ dialog.querySelectorAll('button,input,select,textarea').forEach(el=>{el.disabled=value||(el.hasAttribute('data-confirm-create-project')&&!projectCreatePreview)||(el.hasAttribute('data-confirm-initialize-project')&&!projectInitializePreview?.can_apply);});
 }
 function applyProjectState(next){
  const prior=new Map(projects().map(p=>[p.id,p]));
@@ -151,6 +152,62 @@ async function confirmCreateProject(){
   await refreshPortfolio();dialog.close();view=projectId()?'overview':'project_management';render();window.scrollTo(0,0);
   notify(next.save_status==='pending_files'?'项目已登记，目录或文件创建待重试，请按页面提示处理。':'项目已创建，可填写业务目标并安排下一步。',next.save_status==='pending_files');
  }catch(error){formError(error.message);}
+ finally{busy=false;setProjectDialogBusy(false);}
+}
+function openInitializeProject(path=''){
+ if(busy)return;
+ projectInitializePreview=null;projectInitializePath=path;
+ show('项目初始化',`<p>指定项目目录，按 FDE 规范补齐八个交付目录，以及项目说明、协作约定、需求和技术设计的待填写文档。</p><form id="initialize-project-preview-form"><label class="form-field">项目目录的完整路径<input name="path" aria-label="项目目录的完整路径" value="${h(path)}" required maxlength="4096" placeholder="例如 /Users/you/Projects/客户项目"></label><p class="small">可以填写已有目录；项目目录尚不存在时，父目录须已存在。先预览新增和保留清单，确认后仅创建缺少的内容。</p><p class="small">已有目录和文件保留。初始化完成后，可另行接入工作台。</p><div id="form-error" class="form-error" hidden role="alert"></div><div class="form-footer"><button class="outline-button" type="button" data-close-initialize-project>取消</button><button class="primary" type="submit">预览初始化</button></div></form>`,'INITIALIZE PROJECT');
+}
+function initializationEntries(title,entries,tone=''){
+ return `<section class="initialization-group ${tone}"><h3>${h(title)} <span>${entries.length}</span></h3>${entries.length?`<ul>${entries.map(entry=>`<li><span class="initialization-kind">${entry.kind==='directory'?'目录':'文件'}</span><div><span class="initialization-path">${h(entry.path)}</span>${entry.reason?`<p>${h(entry.reason)}</p>`:''}</div></li>`).join('')}</ul>`:'<p class="small">无</p>'}</section>`;
+}
+function initializationWarnings(value){
+ const warnings=Array.isArray(value.warnings)?value.warnings.filter(item=>typeof item==='string'&&item):[];
+ return warnings.length?`<div class="warning" role="status">${warnings.map(h).join('<br>')}</div>`:'';
+}
+function initializeProjectReview(value){
+ const entries=Array.isArray(value.entries)?value.entries:[];
+ const valid=typeof value.preview_token==='string'&&value.preview_token&&typeof value.root==='string'&&value.root&&entries.length>0&&entries.every(entry=>entry&&typeof entry.path==='string'&&['directory','file'].includes(entry.kind)&&['create','keep','conflict'].includes(entry.status));
+ const conflicts=entries.filter(entry=>entry.status==='conflict');
+ const canApply=Boolean(valid&&value.can_apply===true&&!conflicts.length);
+ projectInitializePath=value.root||projectInitializePath;
+ projectInitializePreview=canApply?value:null;
+ const error=!valid?'初始化预览信息不完整，请重新预览或重新启动当前工作台。':conflicts.length?'存在路径冲突，请核对清单后重新预览。现有内容未改动。':!canApply?'当前目录无法初始化，请核对提示后重新预览。':'';
+ show('确认项目初始化',`<p><b>${h(value.name||'项目')}</b></p><p class="project-location">${h(projectInitializePath)}</p>${value.template?.name?`<div class="project-template-heading"><span>初始化规范</span><b>${h(value.template.name)} · ${h(value.template.version)}</b></div>`:''}<p>只补齐缺少的目录和文件，保留全部已有内容。</p>${initializationWarnings(value)}${conflicts.length?initializationEntries('需要处理的冲突',conflicts,'is-conflict'):''}${initializationEntries('将新增',entries.filter(entry=>entry.status==='create'),'is-create')}${initializationEntries('已有，保留',entries.filter(entry=>entry.status==='keep'))}${value.note?`<p class="small">${h(value.note)}</p>`:''}<div id="form-error" class="form-error" ${error?'':'hidden'} role="alert">${h(error)}</div><div class="form-footer project-import-footer"><button class="outline-button" data-edit-initialize-project>返回修改路径</button><button class="outline-button" data-preview-initialize-project>重新预览</button><button class="primary" data-confirm-initialize-project ${canApply?'':'disabled'}>确认初始化</button></div>`,'INITIALIZE REVIEW');
+}
+async function previewInitializeProject(path){
+ if(busy)return;
+ projectInitializePreview=null;projectInitializePath=path;
+ busy=true;setProjectDialogBusy(true);
+ try{initializeProjectReview(await api('/api/projects/initialize-preview',{path}));}
+ catch(error){formError(error.message);}
+ finally{busy=false;setProjectDialogBusy(false);}
+}
+function initializeProjectResult(value){
+ const created=Array.isArray(value.created)?value.created:[];
+ const kept=Array.isArray(value.kept)?value.kept:[];
+ const errors=Array.isArray(value.errors)?value.errors:[];
+ const complete=['initialized','unchanged'].includes(value.status)&&!errors.length;
+ const title=complete?(value.status==='unchanged'?'项目结构已齐全':'项目初始化完成'):'项目初始化尚未完成';
+ projectInitializePreview=null;projectInitializePath=value.root||projectInitializePath;
+ const existing=projects().find(project=>project.root===projectInitializePath);
+ show(title,`<p><b>${h(value.name||'项目')}</b></p><p class="project-location">${h(projectInitializePath)}</p><p>${complete?(value.status==='unchanged'?'所有目录和文件均已存在，本次未创建或修改内容。':`已新增 ${created.length} 项，保留已有 ${kept.length} 项。`):'本次已生成的内容保留。请核对失败项，再重新预览补齐剩余内容。'}</p>${initializationWarnings(value)}${created.length?initializationEntries('本次已新增',created.map(path=>({path,kind:path.endsWith('.md')||path.endsWith('.html')?'file':'directory'})),'is-create'):''}${kept.length?`<details class="initialization-kept"><summary>查看保留的 ${kept.length} 项</summary>${initializationEntries('已有，保留',kept.map(path=>({path,kind:path.endsWith('.md')||path.endsWith('.html')?'file':'directory'})))}</details>`:''}${errors.length?initializationEntries('未完成',errors.map(item=>({path:item.path,reason:item.error,kind:'file'})),'is-conflict'):''}${value.note?`<p class="small">${h(value.note)}</p>`:''}<div id="form-error" class="form-error" hidden role="alert"></div><div class="form-footer project-import-footer"><button class="outline-button" data-close-initialize-project>关闭</button><button class="outline-button" data-preview-initialize-project>重新预览</button>${complete?(existing?`<button class="primary" data-open-project="${h(existing.id)}">进入项目</button>`:'<button class="primary" data-connect-initialized-project>接入此项目</button>'):''}</div>`,'INITIALIZE RESULT');
+}
+async function confirmInitializeProject(){
+ if(busy||!projectInitializePreview?.can_apply)return;
+ busy=true;setProjectDialogBusy(true);
+ try{
+  const value=await api('/api/projects/initialize',{preview_token:projectInitializePreview.preview_token});
+  initializeProjectResult(value);setProjectDialogBusy(true);
+  let refreshError='';
+  try{await refreshPortfolio();refreshError=portfolioError;}
+  catch(error){refreshError=error.message;}
+  if(refreshError){
+   const warnings=Array.isArray(value.warnings)?value.warnings:[];
+   initializeProjectResult({...value,warnings:[...warnings,'初始化结果已保留；工作台项目列表暂未刷新：'+refreshError+'。关闭窗口后可点击“重新读取”。']});
+  }else initializeProjectResult(value);
+ }catch(error){projectInitializePreview=null;formError(error.message+'。请重新预览后核对。');}
  finally{busy=false;setProjectDialogBusy(false);}
 }
 function openRemoveProject(id){
@@ -238,6 +295,12 @@ document.addEventListener('click',async event=>{
  if(b.hasAttribute('data-tour'))return openTour();
  if(b.hasAttribute('data-confirm-projects'))return connectProjects();
  if(b.hasAttribute('data-edit-project-paths'))return openConnect(null,projectImport.map(p=>p.path).join('\n'));
+ if(b.hasAttribute('data-initialize-project'))return openInitializeProject(b.dataset.initializeProject||'');
+ if(b.hasAttribute('data-edit-initialize-project'))return openInitializeProject(projectInitializePath);
+ if(b.hasAttribute('data-preview-initialize-project'))return previewInitializeProject(projectInitializePath);
+ if(b.hasAttribute('data-confirm-initialize-project'))return confirmInitializeProject();
+ if(b.hasAttribute('data-close-initialize-project')){if(!busy)dialog.close();return;}
+ if(b.hasAttribute('data-connect-initialized-project'))return openConnect(null,projectInitializePath);
  if(b.hasAttribute('data-create-project'))return openCreateProject();
  if(b.hasAttribute('data-edit-create-project'))return openCreateProject(projectCreateDraft);
  if(b.hasAttribute('data-confirm-create-project'))return confirmCreateProject();
@@ -260,6 +323,12 @@ document.addEventListener('click',async event=>{
 });
 document.addEventListener('submit',async event=>{
  const f=event.target;if(!(f instanceof HTMLFormElement))return;event.preventDefault();const fd=new FormData(f);
+ if(f.id==='initialize-project-preview-form'){
+  if(busy)return;
+  const path=String(fd.get('path')||'').trim().replace(/^(["'])(.*)\1$/,'$2');
+  if(!path){formError('请填写项目目录的完整路径。');return;}
+  await previewInitializeProject(path);return;
+ }
  if(f.id==='create-project-preview-form'){
   if(busy)return;
   projectCreateDraft={parent_path:String(fd.get('parent_path')).trim(),name:String(fd.get('name')).trim()};

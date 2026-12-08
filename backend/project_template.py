@@ -14,7 +14,9 @@ from .domain import FDE_STAGES, KNOWN_FOLDERS, WorkbenchError, component, requir
 SKILL_PATH = ".agents/skills/fde-project-init/SKILL.md"
 TEMPLATE_PATH = SOURCE_ROOT / ".agents/skills/fde-project-init/assets/project-template.json"
 OWNER_FILE = ".fde-project-created.json"
-DOCUMENTS = ("README.md", "README.html", "AGENTS.md", "AGENTS.html", "FDE项目规范.md", "FDE项目规范.html")
+LEGACY_DOCUMENTS = ("README.md", "README.html", "AGENTS.md", "AGENTS.html", "FDE项目规范.md", "FDE项目规范.html")
+DOCUMENTS = (*LEGACY_DOCUMENTS, "02需求/业务问题与范围.md", "02需求/业务问题与范围.html",
+             "04开发情况/技术策略与系统设计.md", "04开发情况/技术策略与系统设计.html")
 
 
 def digest(value):
@@ -76,7 +78,7 @@ def load_template():
     require(isinstance(docs, list) and all(isinstance(item, dict) for item in docs),
             "项目模板文档不正确", 409)
     require([item.get("path") for item in docs] == list(DOCUMENTS[::2]),
-            "项目模板仅支持README、AGENTS、FDE项目规范的Markdown与HTML文档", 409)
+            "项目模板需保留项目协作文档、业务问题与范围、技术策略与系统设计的Markdown与HTML文档", 409)
     for doc in docs:
         require(set(doc) == {"path", "title", "sections"}, "项目模板文档配置不支持", 409)
         _plain(doc.get("title"), "文档标题")
@@ -215,10 +217,12 @@ def check_project(raw):
             and re.fullmatch(r"[a-f0-9]{64}", metadata["digest"]), "项目模板归属记录不正确", 409)
     require(scaffold.get("directories") == list(KNOWN_FOLDERS)
             and isinstance(scaffold.get("files"), dict)
-            and set(scaffold["files"]) == set(DOCUMENTS), "项目初始化快照不正确", 409)
+            and set(scaffold["files"]) in (set(LEGACY_DOCUMENTS), set(DOCUMENTS)),
+            "项目初始化快照不正确", 409)
     for relative in scaffold["directories"] + list(scaffold["files"]):
         target = root / relative
-        if target.is_symlink() or not target.resolve().is_relative_to(root):
+        if any(part.is_symlink() for part in (target, *target.parents) if part.is_relative_to(root)) \
+                or not target.resolve().is_relative_to(root):
             result["issues"].append("位置无效：" + relative)
         elif relative in scaffold["directories"]:
             if not target.is_dir():

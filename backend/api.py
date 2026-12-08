@@ -196,6 +196,14 @@ def create_app(
     def create_project(body: PreviewTokenRequest):
         return store.create_project(body.preview_token)
 
+    @app.post("/api/projects/initialize-preview")
+    def preview_initialize_project(body: PathRequest):
+        return store.preview_initialize_project(body.path)
+
+    @app.post("/api/projects/initialize")
+    def initialize_project(body: PreviewTokenRequest):
+        return store.initialize_project(body.preview_token)
+
     @app.post("/api/projects/remove")
     def remove_project(body: ProjectRevisionRequest):
         return store.remove_project(body.project_id, body.revision)

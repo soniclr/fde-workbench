@@ -21,7 +21,9 @@ from backend.api import create_app
 SOURCE = Path(__file__).resolve().parents[1]
 SKILL = Path(".agents/skills/fde-project-init")
 FOLDERS = ("00合同", "01发票", "02需求", "03接口文档", "04开发情况", "05问题处理", "06部署实施", "07最终交付")
-DOCUMENTS = ("README.md", "README.html", "AGENTS.md", "AGENTS.html", "FDE项目规范.md", "FDE项目规范.html")
+DOCUMENTS = ("README.md", "README.html", "AGENTS.md", "AGENTS.html", "FDE项目规范.md", "FDE项目规范.html",
+             "02需求/业务问题与范围.md", "02需求/业务问题与范围.html",
+             "04开发情况/技术策略与系统设计.md", "04开发情况/技术策略与系统设计.html")
 
 
 def contents(root):
@@ -181,6 +183,43 @@ class SkillWorkflowAcceptance(unittest.TestCase):
         (target / "README.md").write_text("已有项目原件，不允许覆盖", encoding="utf-8")
         before = contents(self.root)
         self.apply(plan, success=False)
+        self.assertEqual(contents(self.root), before)
+        self.assertFalse(self.data.exists())
+
+    def test_explicit_fill_is_read_only_until_apply_and_does_not_open_database(self):
+        target = self.parent / "原有目录"
+        target.mkdir()
+        source = target / "README.md"
+        source.write_text("# 人工项目说明\n\n现行正文，不替换。", encoding="utf-8")
+        before = contents(self.root)
+        preview = self.run_skill("fill-preview", "--project-path", target, "--data-dir", self.data)
+        self.assertEqual(contents(self.root), before)
+        self.assertTrue(preview["can_apply"])
+        result = self.run_skill("fill-apply", "--project-path", target, "--data-dir", self.data,
+                                "--digest", preview["digest"])
+        self.assertEqual(result["status"], "initialized")
+        self.assertIn("README.md", result["kept"])
+        self.assertEqual(source.read_text(), "# 人工项目说明\n\n现行正文，不替换。")
+        self.assertIn("现行正文，不替换。", (target / "README.html").read_text())
+        self.assertFalse(self.data.exists())
+        self.assertFalse((target / ".fde-project-created.json").exists())
+        self.assertTrue(all((target / document).is_file() for document in DOCUMENTS))
+        self.assertTrue(all((target / folder).is_dir() for folder in FOLDERS))
+        complete = contents(self.root)
+        second = self.run_skill("fill-preview", "--project-path", target, "--data-dir", self.data)
+        result = self.run_skill("fill-apply", "--project-path", target, "--data-dir", self.data,
+                                "--digest", second["digest"])
+        self.assertEqual(result["status"], "unchanged")
+        self.assertEqual(contents(self.root), complete)
+
+    def test_fill_rejects_stale_digest_without_writing(self):
+        target = self.parent / "尚未存在"
+        preview = self.run_skill("fill-preview", "--project-path", target, "--data-dir", self.data)
+        target.mkdir()
+        before = contents(self.root)
+        result = self.run_skill("fill-apply", "--project-path", target, "--data-dir", self.data,
+                                "--digest", preview["digest"], success=False)
+        self.assertIn("error", result)
         self.assertEqual(contents(self.root), before)
         self.assertFalse(self.data.exists())
 

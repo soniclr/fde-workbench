@@ -100,6 +100,12 @@ def parser():
             operation.add_argument("--digest", required=True, help="preview输出的计划digest；路径或模板变化需重新预览")
     check = init_commands.add_parser("check")
     check.add_argument("--project-path", required=True)
+    for name in ("fill-preview", "fill-apply"):
+        operation = init_commands.add_parser(name, help="显式补齐项目结构，不登记或改动业务状态")
+        operation.add_argument("--project-path", required=True)
+        operation.add_argument("--data-dir", type=Path, required=True)
+        if name == "fill-apply":
+            operation.add_argument("--digest", required=True)
     return command
 
 
@@ -109,6 +115,23 @@ def main(argv=None):
         if args.command == "project-init":
             from backend.project_template import build_creation_plan, check_project, public_plan
 
+            if args.init_command in {"fill-preview", "fill-apply"}:
+                from backend.project_initialization import (
+                    apply_initialization_plan, build_initialization_plan, public_initialization_plan,
+                )
+
+                data_dir = data_directory(args.data_dir)
+                plan = build_initialization_plan(args.project_path, data_dir)
+                if args.init_command == "fill-preview":
+                    emit(public_initialization_plan(plan))
+                    return
+                if args.digest != plan["digest"]:
+                    raise WorkbenchError("初始化计划已变化，请重新预览", 409)
+                result = apply_initialization_plan(plan, data_dir)
+                emit(result)
+                if result["errors"]:
+                    raise SystemExit(1)
+                return
             if args.init_command == "check":
                 report = check_project(args.project_path)
                 emit(report)

@@ -9,7 +9,9 @@ import unittest
 from unittest.mock import patch
 
 from backend.domain import KNOWN_FOLDERS, WorkbenchError
-from backend.project_template import DOCUMENTS, TEMPLATE_PATH, check_project, load_template, render_documents
+from backend.project_template import (
+    DOCUMENTS, LEGACY_DOCUMENTS, TEMPLATE_PATH, check_project, load_template, render_documents,
+)
 from backend.service import WorkbenchService
 
 
@@ -129,6 +131,23 @@ class ProjectTemplateTests(unittest.TestCase):
             docs = render_documents(template, metadata, "independent")
         self.assertEqual([name for name, _ in docs], list(DOCUMENTS))
         self.assertTrue(all(body for _, body in docs))
+
+    def test_old_six_document_snapshot_remains_valid_without_automatic_fill(self):
+        preview = self.service.preview_create_project(str(self.parent), "legacy-snapshot")
+        self.service.create_project(preview["preview_token"])
+        root = Path(preview["root"])
+        marker = root / ".fde-project-created.json"
+        owner = json.loads(marker.read_text())
+        owner["template"]["version"] = "1.0.0"
+        owner["scaffold"]["files"] = {key: value for key, value in owner["scaffold"]["files"].items()
+                                      if key in LEGACY_DOCUMENTS}
+        for relative in set(DOCUMENTS) - set(LEGACY_DOCUMENTS):
+            (root / relative).unlink()
+        marker.write_text(json.dumps(owner))
+        report = check_project(str(root))
+        self.assertTrue(report["ok"])
+        self.assertEqual(report["status"], "initialized")
+        self.assertFalse((root / "02需求/业务问题与范围.md").exists())
 
     def test_project_name_tokens_are_literal_and_not_interpreted_again(self):
         name = "模拟{{template_id}}与{{template_version}}"

@@ -1,7 +1,10 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>使用工作台</h1>
 <p><a href="README.html">文档入口</a> · <a href="../README.html">启动与安装</a> · <a href="运行与恢复.html">数据与恢复</a></p>
 <h2>建立项目空间</h2>
-<p><strong>新建项目。</strong> 点击“新建项目”，指定已有父目录和项目名称。预览会展示初始化规范的版本、八个交付目录和六份协作文档，确认后创建并接入。同名目录拒绝覆盖；创建文件失败会显示待重试，不必再次登记。目录与工作逻辑见<a href="../.agents/skills/fde-project-init/SKILL.html">初始化 Skill</a>。</p>
+<p><strong>新建项目。</strong> 点击“新建项目”，指定已有父目录和项目名称。预览会展示初始化规范的版本、八个交付目录和十份 Markdown/HTML 文件，确认后创建并接入。同名目录拒绝覆盖；创建文件失败会显示待重试，不必再次登记。目录与工作逻辑见<a href="../.agents/skills/fde-project-init/SKILL.html">初始化 Skill</a>。</p>
+<p><strong>项目初始化。</strong> 在空工作台或“项目管理”点击“项目初始化”，填写具体项目目录；已有项目行也可直接进入该目录的初始化。预览列出将新增、已保留和存在冲突的路径，确认后只补缺项。项目目录可以已存在，或是已有父目录下尚不存在的新目录。初始化建立八个目录，根目录生成 README、AGENTS、FDE项目规范的 Markdown/HTML，并在 <code>02需求</code>、<code>04开发情况</code> 下分别生成“业务问题与范围”“技术策略与系统设计”的 Markdown/HTML 待填写稿。</p>
+<p>已有普通文件全部保留，重复执行不会重写；同名路径类型不符或存在符号链接时先处理冲突。部分完成会列出失败项，处理后重新预览补齐。初始化只写缺少的项目文件，不自动接入、重置工作台状态或登记需求版本；完成后可再点击“接入已有项目”。</p>
+<p>已有 Markdown 而 HTML 缺失时，从现有正文生成保留 Markdown 语法的原文阅读稿；已有 HTML 而 Markdown 缺失时保留阅读稿、补充模板正文，并提醒核对一致性。</p>
 <p><strong>接入已有目录。</strong> 点击“接入项目”，填写具体项目的完整路径，每行一个；一批最多预览 20 个，可继续添加下一批，总项目数不受该批次限制。勾选并确认接入，失败项显示原因，成功项保留。已有旧管理 JSON 时使用迁移流程，不用空登记掩盖旧状态。</p>
 <p><strong>切换项目。</strong> 顶部项目选择器进入各项目，也可返回“全部项目”。总览汇总各项目状态，行动仍保存在其所属项目。</p>
 <h2>每天怎样推进</h2>

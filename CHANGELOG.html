@@ -1,5 +1,12 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>FDE 工作台版本记录</h1>
 <p><a href="README.html">使用入口</a> · <a href="docs/开发指南.html">开发指南</a></p>
+<h2>未发布｜项目目录补齐（2026-12-08）</h2>
+<ul>
+<li>增加“项目初始化”入口和命令行补齐流程：指定项目目录，预览新增、保留与冲突后只生成缺项，已有文件一律保留，重复执行无需重建。</li>
+<li>初始化模板提升至 <code>1.1.0</code>，八个目录不变，增加 <code>02需求/业务问题与范围.md/html</code> 和 <code>04开发情况/技术策略与系统设计.md/html</code> 待填写文档。</li>
+<li>独立初始化不自动接入或重置 SQLite 业务状态；部分失败保留逐项结果，处理后重新预览补齐。新建项目待办沿用原快照，旧项目不自动回写。</li>
+<li>应用版本仍为 <code>0.2.0-alpha.6</code>，数据库结构 <code>0003</code>；本项尚未正式发布。</li>
+</ul>
 <h2>0.2.0-alpha.6｜修复 .command 停止参数（2026-11-01）</h2>
 <ul>
 <li>正式与演示 <code>.command</code> 入口原样传递命令行参数，修复 <code>--stop</code> 被忽略、再次执行启动的问题。</li>

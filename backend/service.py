@@ -23,6 +23,7 @@ from .domain import (
 )
 from .repository import Repository
 from .project_creation import ProjectCreationMixin
+from .project_scaffold import write_scaffold
 
 
 class WorkbenchService(ProjectCreationMixin, DomainRules):
@@ -346,7 +347,11 @@ class WorkbenchService(ProjectCreationMixin, DomainRules):
 
     def _write_operation(self, operation):
         if operation.get("kind") == "create_project":
-            self._prepare_created_root(operation)
+            root = self._prepare_created_root(operation)
+            result = write_scaffold(root, operation["directories"], operation["docs"])
+            require(not result["errors"], result["errors"][0]["error"] if result["errors"] else "文件输出失败", 409)
+            self._export(operation["project_id"])
+            return
         _, _, root = self._project(operation["project_id"])
         require(str(root) == operation["root"], "操作原目录变化，请恢复原位置后重试", 409)
         for relative, content in operation["docs"]:

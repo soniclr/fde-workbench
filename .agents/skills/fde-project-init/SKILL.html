@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>FDE 项目初始化</h1>
-<p>本 Skill 包含新建项目需要的目录规范、工作规则和执行步骤，直接使用内部<a href="assets/project-template.json">模板</a>与<a href="scripts/init_project.py">脚本</a>。在 FDE 工作台仓库中执行，脚本复用工作台创建服务；无需查阅仓库其他说明文档。</p>
+<p>本 Skill 包含新建和补齐项目需要的目录规范、工作规则和执行步骤，直接使用内部<a href="assets/project-template.json">模板</a>与<a href="scripts/init_project.py">脚本</a>。在 FDE 工作台仓库中执行，页面和脚本复用同一模板及初始化服务；无需查阅仓库其他说明文档。</p>
 <h2>项目目录与规则</h2>
 <table>
 <thead>
@@ -43,16 +43,17 @@
 </tr>
 </tbody>
 </table>
+<p>模板 <code>1.1.0</code> 生成十份文件：根目录的 README.md/html、AGENTS.md/html、FDE项目规范.md/html，以及 <code>02需求/业务问题与范围.md/html</code> 和 <code>04开发情况/技术策略与系统设计.md/html</code>。<code>02需求</code>、<code>04开发情况</code> 是八个顶层目录中的两个，不是额外的子目录。接入已有项目目前要求两者至少存在一个；初始化会补齐全部八个目录。</p>
 <ul>
 <li>FDE 主线：调查与范围 → 技术策略与系统设计 → 编写与集成 → 验证与解除阻塞 → 生产部署 → 推动采用 → 沉淀复用。阶段、风险、行动状态分别维护，不按行动完成率推断交付。</li>
 <li>需求与迭代可多对多；构建固定需求版本与迭代范围，验证固定构建、资料、配置、环境和输出。新增 v2 不改变旧构建、验证或交付引用。</li>
 <li>管理状态只写独立用户目录中的 SQLite。项目原件、规范快照和派生稿不构成另一套可写管理状态。</li>
 <li>初始化不预造业务需求或结果。缺少范围、负责人和批准依据时保持待确认；未实际验证保持未运行，计划、部署、客户确认分别记录。</li>
-<li>同名目录、人工原件和历史版本不覆盖。模板更新只影响以后新建的项目，文件待办重试继续使用创建时的快照。</li>
+<li>只有明确选择初始化时才补齐缺项；已有目录保留，已有普通文件一律跳过，不比对内容后替换。类型不符或符号链接作为冲突报告，不自动修复。模板更新不自动补写已有项目；新建文件待办重试继续使用创建时的快照。</li>
 <li>Markdown 为正文源，HTML 为阅读稿；没有明确要求不生成 PDF/Word。管理数据库和外部项目原件分别备份。</li>
 </ul>
 <h2>创建步骤</h2>
-<p>先确认使用者指定的已有父目录、项目名称，以及源码之外的独立工作台数据目录。缺少路径时询问，不扫描真实目录。目标已存在时结束新建流程，改用工作台的接入或迁移功能。</p>
+<p>先确认使用者指定的已有父目录、项目名称，以及源码之外的独立工作台数据目录。缺少路径时询问，不扫描真实目录。目标已存在时结束新建流程，按需要使用下方“补齐项目目录”或工作台的接入、迁移功能。</p>
 <p>在仓库根目录运行 <code>uv sync --frozen</code>。以下路径和名称均为占位，替换为使用者指定的值。</p>
 <p><strong>预览。</strong> 执行只读预览：</p>
 <pre><code class="language-sh">uv run --frozen python .agents/skills/fde-project-init/scripts/init_project.py preview \
@@ -68,7 +69,23 @@
 <pre><code class="language-sh">uv run --frozen python .agents/skills/fde-project-init/scripts/init_project.py check \
   --project-path &quot;/项目父目录/项目名称&quot;
 </code></pre>
-<p>完成时应有八目录、README.md/html、AGENTS.md/html、FDE项目规范.md/html，以及创建归属标记；项目已登记到指定工作台数据库，业务记录为空。检查报告中的 <code>modified_documents</code> 是后续人工修改，不能说成与初始化快照完全一致；缺失或无效位置应明确报告。检查不会补写文件，也不代表业务验收通过。</p>
+<p>完成时应有八目录、前述十份文件，以及创建归属标记；项目已登记到指定工作台数据库，业务记录为空。检查报告中的 <code>modified_documents</code> 是后续人工修改，不能说成与初始化快照完全一致；缺失或无效位置应明确报告。旧模板创建的项目仍按旧快照检查，不因新增文件自动报错。检查不会补写文件，也不代表业务验收通过。</p>
+<h2>补齐项目目录</h2>
+<p>使用者只需提供具体项目的完整路径。目标可以是已有目录或尚不存在的项目目录，父目录必须已存在；项目目录必须位于源码和工作台数据目录之外。此流程只处理模板列出的标准目录和文件，不自动接入项目，不新增、迁移或重置 SQLite 业务记录。已有项目的历史标识和业务状态保留。</p>
+<p><strong>预览。</strong> 在页面点击“项目初始化”，或执行：</p>
+<pre><code class="language-sh">uv run --frozen python .agents/skills/fde-project-init/scripts/init_project.py fill-preview \
+  --project-path &quot;/项目父目录/项目名称&quot; --data-dir &quot;/独立用户数据目录&quot;
+</code></pre>
+<p>核对目标路径、模板版本、逐项新增、保留和冲突清单及 <code>digest</code>。预览不写入项目目录；类型不符、符号链接或路径无效时，先报告具体冲突，不进行补齐。</p>
+<p><strong>补齐。</strong> 使用刚才的摘要执行：</p>
+<pre><code class="language-sh">uv run --frozen python .agents/skills/fde-project-init/scripts/init_project.py fill-apply \
+  --project-path &quot;/项目父目录/项目名称&quot; --data-dir &quot;/独立用户数据目录&quot; \
+  --digest &quot;刚才预览返回的digest&quot;
+</code></pre>
+<p>执行前重新校验路径和模板，预览变化时重新预览。缺少的目录和文档独占创建；已有目录和普通文件保留，即使文件为空或内容与模板不同也不会覆盖。全部已具备时返回无需新增，重复执行不会重写文件。</p>
+<p>已有 Markdown 而同名 HTML 缺失时，按实际正文生成安全转义的原文阅读稿，保留 Markdown 语法，不用模板内容冒充现行稿；预览后正文变化需要重新预览。已有 HTML 而 Markdown 缺失时，保留 HTML、补充模板正文，并提示核对两者是否一致。</p>
+<p>核对结果中的新增、保留、提醒和失败清单。写入途中失败时返回部分完成，已生成文件保留；处理权限等具体错误后重新预览、再补齐剩余项。此流程没有创建数据库待办，不能用 <code>retry-exports</code> 代替重新预览。它也不创建或替换新建项目的归属标记，不能用上述基于归属快照的 <code>check</code> 结果冒充本次补齐清单。再次运行 <code>fill-preview</code>，应见八目录与十文档共十八项全部保留、无需新增；文件内容的业务有效性仍需人工核对。</p>
+<p>完成后，需要进入工作台管理时再使用“接入已有项目”；已接入项目继续使用原登记。含旧管理 JSON 的目录先走迁移，不能用初始化或空登记掩盖旧状态。需求和设计文件是待填写稿，不是自动批准的需求版本、已完成构建或验证结果。</p>
 <h2>创建失败时</h2>
 <ul>
 <li><strong>父目录、目标或模板变化：</strong> 保留现场，重新预览，再用新摘要创建。同名目标不能改用脚本强行覆盖。</li>
@@ -80,5 +97,5 @@
 </code></pre>
 <p>重试完成后再次运行内部脚本的 <code>check</code>。若无法核对同名目录归属，先保留该目录并报告具体冲突，不自动删除或认领。</p>
 <h2>创建之后与规范维护</h2>
-<p>在工作台补充目标、调查来源、未知项、下一检查点、需求范围及负责人，再登记实际的迭代、构建和验证。使用同一数据目录启动工作台即可继续，创建本身不启动服务。</p>
+<p>新建项目已登记到指定工作台数据目录；独立补齐项目需先按需要另行接入。在工作台补充目标、调查来源、未知项、下一检查点、需求范围及负责人，再登记实际的迭代、构建和验证。使用同一数据目录启动工作台继续，初始化命令本身不启动服务。</p>
 <p>目录用途、七阶段、工作规则与生成文档都由本 Skill 内的 <code>assets/project-template.json</code> 定义。调整内容时提升模板版本，并在临时目录执行前述完整创建与检查流程。八个顶层目录和历史引用是兼容契约；改名需要同步适配与迁移，不能通过新版模板覆盖旧项目。</p></body></html>

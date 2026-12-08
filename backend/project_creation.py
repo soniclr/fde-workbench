@@ -6,13 +6,33 @@ from pathlib import Path
 import secrets
 import time
 
-from .domain import KNOWN_FOLDERS, atomic_text, component, json_text, new_id, require
+from .domain import atomic_text, component, json_text, new_id, require
+from .project_initialization import (
+    apply_initialization_plan, build_initialization_plan, public_initialization_plan,
+)
 from .project_template import (
     OWNER_FILE, build_creation_plan, creation_parent, load_template, public_plan, scaffold_snapshot,
 )
 
 
 class ProjectCreationMixin:
+    def preview_initialize_project(self, raw_path):
+        with self.lock:
+            plan = build_initialization_plan(raw_path, self.data_dir, self.mode)
+            token = secrets.token_urlsafe(24)
+            self.previews[token] = {"kind": "initialize_project", "plan": plan, "created": time.monotonic()}
+            return {**public_initialization_plan(plan), "preview_token": token}
+
+    def initialize_project(self, preview_token):
+        with self.lock:
+            preview = self.previews.get(preview_token)
+            require(preview and preview.get("kind") == "initialize_project"
+                    and time.monotonic() - preview["created"] < 1800,
+                    "初始化预览已失效，请重新预览", 409)
+            if "result" not in preview:
+                preview["result"] = apply_initialization_plan(preview["plan"], self.data_dir, self.mode)
+            return preview["result"]
+
     def _creation_parent(self, raw):
         return creation_parent(raw, self.data_dir, self.mode)
 
@@ -152,11 +172,4 @@ class ProjectCreationMixin:
             require(
                 marker.read_bytes() == json_text(owner).encode("utf-8"), "目录属于其他创建操作，未覆盖", 409
             )
-        for relative in operation["directories"]:
-            require(relative in KNOWN_FOLDERS, "新建交付目录不在标准结构中", 403)
-            folder = root / relative
-            require(
-                not folder.is_symlink() and folder.resolve().is_relative_to(root), "交付目录位置不正确", 403
-            )
-            folder.mkdir(exist_ok=True)
         return root
