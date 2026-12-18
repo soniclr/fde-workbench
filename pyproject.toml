@@ -1,6 +1,7 @@
 [project]
 name = "fde-workbench"
 version = "0.2.0a6"
+license = "MIT"
 description = "Personal local FDE workbench with explicit project evidence and SQLite persistence"
 requires-python = ">=3.11,<3.14"
 dependencies = [

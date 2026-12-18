@@ -1,9 +1,10 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.8 system-ui,sans-serif;max-width:1000px;margin:48px auto;padding:0 24px;color:#20312f}a{color:#087d68}h1,h2,h3{line-height:1.4;margin-top:2em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d8e0dd;padding:8px;text-align:left}pre{overflow:auto;padding:20px;background:#f3f6f5}code{font-size:.9em}img{max-width:100%}</style><body><h1>接手状态</h1>
 <p><a href="README.html">文档入口</a> · <a href="开发指南.html">开发指南</a> · <a href="验证记录.html">验证记录</a></p>
-<p>更新时间：2026-12-08（Asia/Shanghai）。</p>
+<p>更新时间：2026-12-18（Asia/Shanghai）。</p>
 <h2>当前状态</h2>
+<p>项目托管在 <a href="https://github.com/soniclr/fde-workbench">GitHub</a>，主分支为 <code>master</code>，采用 <a href="../LICENSE">MIT 许可证</a>。本次公开源码保留已有提交历史，应用版本和数据库结构不变。</p>
 <ul>
-<li>应用仍为 <code>0.2.0-alpha.6</code>，SQLite 结构 <code>0003</code>；独立项目初始化已实现并通过检查，模板提升至 <code>fde-delivery-project / 1.1.0</code>。本轮提交标题为 <code>feat: initialize missing project directories and documents</code>，代码状态以 Git 最新提交为准；尚未正式发布或建立新标签。已发布的停止入口修复仍以 <code>v0.2.0-alpha.6</code> 定位。</li>
+<li>应用仍为 <code>0.2.0-alpha.6</code>，SQLite 结构 <code>0003</code>；独立项目初始化已实现并通过检查，模板提升至 <code>fde-delivery-project / 1.1.0</code>。项目初始化对应提交 <code>a315305</code>，尚未正式发布或建立新标签。已发布的停止入口修复仍以 <code>v0.2.0-alpha.6</code> 定位。</li>
 <li>正式与演示 <code>.command</code> 入口现使用 exec 并原样传递参数。此前 <code>./启动工作台.command --stop</code> 的 --stop 被忽略，会再次启动；当前脚本已修复，自定义目录与端口等参数同时生效。</li>
 <li>上轮已用修复后的入口停止用户个人实例，SQLite 与项目资料保留；本轮仅启动独立临时测试实例，现已退出并清理，不操作用户服务或自动重启常驻服务。重新启动工作台后，在空页面或“项目管理”进入“项目初始化”；已接入项目行提供“补齐初始化文件”。</li>
 <li>项目创建、补齐规范、命令和失败处理完整保存在 <code>.agents/skills/fde-project-init/SKILL.md</code>，只引用自身模板和脚本，不依赖外部说明页。新增 <code>02需求/业务问题与范围.md/html</code>、<code>04开发情况/技术策略与系统设计.md/html</code> 待填写稿，八目录保持不变。</li>
@@ -19,8 +20,8 @@
 <p>上一轮升级至 alpha.4 前保留了快照 <code>snapshot-a3cbaf508a1ceb59</code>，随后核对数据库记录不变。本轮不升级数据库结构，也不自动写入任何已接入目录；补齐仅在使用者指定路径并确认预览后执行。测试使用临时模拟目录，不清理同级参考源码、正式数据或其运行资料。</p>
 <p>保存失败、迁移、备份、升级和独立恢复的操作统一见<a href="运行与恢复.html">运行与恢复</a>。新建项目文件待办沿用原快照重试，不能通过手改导出 JSON 补写。</p>
 <h2>检查结果</h2>
-<p>本轮完整 unittest 为 102 项通过（22.233 秒），包含新增 15 项独立初始化验收、2 项跨目录 Skill 补齐验收与 1 项旧六文档快照兼容验收。Ruff、前端语法与差异空白检查通过，文档 Markdown/HTML 已同步。</p>
-<p>Playwright 使用独立临时个人实例验证：部分目录和人工 README 的只读预览、首次补齐、重复执行显示结构齐全、完成后接入与刷新保留，以及同名文件占位导致冲突禁确认。实际核对人工正文与材料未变、HTML 来源为原正文，初始化本身未登记项目。浏览器与临时服务均已退出；完整证据见<a href="验证记录.html">验证记录</a>。</p>
+<p>2026-12-18 公开源码前重新运行全部 102 项 unittest，均通过（28.956 秒），包含新增 15 项独立初始化验收、2 项跨目录 Skill 补齐验收与 1 项旧六文档快照兼容验收。Ruff、前端语法与差异空白检查通过，文档 Markdown/HTML 已同步。</p>
+<p>2026-12-08 使用 Playwright 和独立临时个人实例验证：部分目录和人工 README 的只读预览、首次补齐、重复执行显示结构齐全、完成后接入与刷新保留，以及同名文件占位导致冲突禁确认。实际核对人工正文与材料未变、HTML 来源为原正文，初始化本身未登记项目。浏览器与临时服务均已退出；完整证据见<a href="验证记录.html">验证记录</a>。</p>
 <h2>下一步</h2>
 <ol>
 <li>在明确授权的真实项目副本上验证来源指纹与目录移动；目前只核对相对路径存在，不证明原件内容未变。</li>
@@ -28,4 +29,4 @@
 <li>实现带来源、旧值/新值与未知项的 AI 候选流程，由人确认后入账；当前不读取模型凭据。</li>
 <li>继续实测跨系统安装、长期数据规模、备份保留与附件管理。</li>
 </ol>
-<p>文档维护 Markdown 正文源和 HTML 阅读稿；按明确要求导出 PDF/Word。运行 <code>uv run --frozen python tools/render_docs.py</code> 同步阅读稿，使用 tools/check_docs.py 检查本地引用。无远端、未推送。</p></body></html>
+<p>文档维护 Markdown 正文源和 HTML 阅读稿；按明确要求导出 PDF/Word。运行 <code>uv run --frozen python tools/render_docs.py</code> 同步阅读稿，使用 tools/check_docs.py 检查本地引用。</p></body></html>

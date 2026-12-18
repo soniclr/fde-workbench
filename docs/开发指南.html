@@ -64,5 +64,5 @@ uv run --frozen python tools/check_docs.py
 <p>修改初始化规则时直接读取 <a href="../.agents/skills/fde-project-init/SKILL.html">Skill</a>，页面、新建和命令行必须共用同一模板及文件生成逻辑。独立补齐不自动接入或修改 SQLite 业务；已有文件跳过，部分失败重新预览。迁移、备份、升级和数据库与文件的故障边界见<a href="架构决定.html">架构决定</a>。</p>
 <h2>文档与发布</h2>
 <p>Markdown 为正文源，HTML 为阅读稿，按上面的渲染命令同步。日常不导出 PDF/Word。文档入口按使用、开发、恢复和历史分开，README 保持简洁。</p>
-<p>短期分支开发，实际检查后合并 main。应用版本维护在 VERSION 与 pyproject.toml，依赖通过 uv.lock 锁定；数据库结构版本和初始化模板版本分别维护。标签必须指向已验证的提交，已发布版本不覆盖。</p>
+<p>短期分支开发，实际检查后合并 <code>master</code>。应用版本维护在 VERSION 与 pyproject.toml，依赖通过 uv.lock 锁定；数据库结构版本和初始化模板版本分别维护。标签必须指向已验证的提交，已发布版本不覆盖。</p>
 <p><code>uv run --frozen python tools/package_source.py --ref &lt;已验证标签&gt;</code> 从 Git 归档生成 <code>dist/</code> 下的源码包及校验清单，运行数据、缓存和本地截图不入包。<code>dist/</code>、<code>output/</code>、<code>.playwright-cli/</code> 和 Python 缓存可再生成，不作为源码长期保管；历史版本由 Git 标签追溯。</p></body></html>
