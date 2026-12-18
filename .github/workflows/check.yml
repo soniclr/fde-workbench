@@ -2,9 +2,12 @@ name: Local workbench checks
 on: [push, pull_request]
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: '.python-version'
       - uses: astral-sh/setup-uv@v6
         with:
           version: '0.6.17'
